@@ -1,0 +1,72 @@
+@extends('layouts.app')
+
+@section('title', 'Tableau de bord | SecureAccess')
+
+@section('content')
+    <div class="heading-row">
+        <div>
+            <p class="eyebrow">Espace sécurisé</p>
+            <h1 class="page-heading">Bonjour, {{ auth()->user()->name }}</h1>
+            <p class="page-description">Vue d’ensemble des informations correspondant à vos autorisations.</p>
+        </div>
+        @if (auth()->user()->hasPermission('users.create'))
+            <a class="button button-dark" href="{{ route('users.create') }}">Créer un compte</a>
+        @elseif (auth()->user()->hasPermission('projects.create'))
+            <a class="button button-dark" href="{{ route('projects.create') }}">Créer un projet</a>
+        @endif
+    </div>
+
+    @if ($isSuperAdmin)
+        <div class="admin-grid">
+            @foreach ([
+                ['Utilisateurs', $metrics['users']],
+                ['Administrateurs', $metrics['admins']],
+                ['Rôles', $metrics['roles']],
+                ['Connexions réussies', $metrics['logins']],
+                ['Tentatives échouées', $metrics['failed_logins']],
+                ['Alertes ouvertes', $metrics['alerts']],
+            ] as [$label, $value])
+                <article class="metric-card"><p class="metric-label">{{ $label }}</p><p class="metric-value">{{ number_format($value) }}</p></article>
+            @endforeach
+        </div>
+        <div class="section-topline section-spaced">
+            <h2 class="section-heading">Surveillance</h2>
+            <a class="nav-login" href="{{ route('security.settings') }}">Paramètres de sécurité</a>
+        </div>
+    @elseif (auth()->user()->hasRole('admin'))
+        <div class="admin-grid">
+            <article class="metric-card"><p class="metric-label">Employés</p><p class="metric-value">{{ number_format($metrics['employees'] ?? 0) }}</p></article>
+            <article class="metric-card"><p class="metric-label">Comptes actifs</p><p class="metric-value">{{ number_format($metrics['active_users'] ?? 0) }}</p></article>
+            <article class="metric-card"><p class="metric-label">Comptes désactivés</p><p class="metric-value">{{ number_format($metrics['inactive_users'] ?? 0) }}</p></article>
+        </div>
+    @elseif ($isProjectManager || $isDeveloper)
+        <div class="admin-grid">
+            <article class="metric-card"><p class="metric-label">Projets autorisés</p><p class="metric-value">{{ number_format($metrics['projects']) }}</p></article>
+            <article class="metric-card"><p class="metric-label">Tâches</p><p class="metric-value">{{ number_format($metrics['tasks']) }}</p></article>
+            <article class="metric-card"><p class="metric-label">En cours</p><p class="metric-value">{{ number_format($metrics['in_progress']) }}</p></article>
+            <article class="metric-card"><p class="metric-label">Terminées</p><p class="metric-value">{{ number_format($metrics['done']) }}</p></article>
+        </div>
+    @else
+        <div class="empty-state">Aucun indicateur n’est disponible pour votre rôle.</div>
+    @endif
+
+    <div class="section-topline section-spaced">
+        <h2 class="section-heading">Activités récentes autorisées</h2>
+        @if (auth()->user()->hasPermission('security_logs.read'))
+            <a class="nav-login" href="{{ route('security.logs') }}">Tous les journaux</a>
+        @endif
+    </div>
+    <div class="data-list">
+        @forelse ($activities as $activity)
+            <div class="data-list-row">
+                <div>
+                    <div class="data-list-main">{{ $activity->description }}</div>
+                    <div class="data-list-sub">{{ $activity->user?->name ?? 'Système' }} · {{ $activity->created_at?->format('d/m/Y H:i') }}</div>
+                </div>
+                <span class="stock-tag {{ $activity->result === 'denied' ? 'low' : '' }}">{{ $activity->result === 'denied' ? 'Refusé' : 'Enregistré' }}</span>
+            </div>
+        @empty
+            <div class="empty-state">Aucune activité à afficher.</div>
+        @endforelse
+    </div>
+@endsection
