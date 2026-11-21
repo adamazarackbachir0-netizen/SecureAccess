@@ -16,6 +16,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
 class SecureAccessTest extends TestCase
@@ -29,10 +30,13 @@ class SecureAccessTest extends TestCase
         $this->assertTrue($user->is_active);
     }
 
-    public function test_login_and_registration_pages_are_available(): void
+    public function test_login_and_public_employee_registration_pages_are_available(): void
     {
         $this->get('/login')->assertOk()->assertSee('Connexion');
-        $this->get('/register')->assertOk()->assertSee('Créer un compte');
+        $this->get('/login')->assertSee('Créer un compte Employé');
+        $this->get('/register')->assertOk()
+            ->assertSee('Créer un compte Employé')
+            ->assertSee('12 caractères');
     }
 
     public function test_legacy_product_and_order_routes_are_unavailable(): void
@@ -44,21 +48,54 @@ class SecureAccessTest extends TestCase
         $this->postJson('/api/products', [])->assertNotFound();
     }
 
-    public function test_registration_creates_a_developer_account_and_redirects_to_secure_access(): void
+    public function test_administrator_can_create_a_user_when_the_role_has_permission(): void
+    {
+        $administrator = $this->userWithRole('admin');
+        $this->actingAs($administrator)->get('/users/create')->assertOk();
+    }
+
+    public function test_public_registration_creates_only_a_basic_employee_account(): void
     {
         $this->post('/register', [
-            'name' => 'Nouveau développeur',
-            'email' => 'nouveau@example.test',
-            'password' => 'password123',
-            'password_confirmation' => 'password123',
-            'role' => 'admin',
+            'name' => 'Nouvel employé',
+            'email' => 'nouvel.employe@example.test',
+            'password' => 'mot-de-passe-test-long',
+            'password_confirmation' => 'mot-de-passe-test-long',
+            'role_id' => Role::where('name', 'super_admin')->value('id'),
         ])->assertRedirect(route('secure.dashboard'));
 
-        $user = User::where('email', 'nouveau@example.test')->firstOrFail();
+        $user = User::where('email', 'nouvel.employe@example.test')->firstOrFail();
 
         $this->assertAuthenticatedAs($user);
-        $this->assertTrue($user->hasRole('developer'));
-        $this->assertTrue(Hash::check('password123', $user->password));
+        $this->assertTrue($user->hasRole('employee'));
+        $this->assertFalse($user->hasRole('admin'));
+        $this->assertFalse($user->hasRole('super_admin'));
+        $this->assertFalse($user->hasPermission('users.create'));
+        $this->assertTrue(Hash::check('mot-de-passe-test-long', $user->password));
+        $this->get('/users')->assertForbidden();
+        $this->get('/projects')->assertForbidden();
+    }
+
+    public function test_super_administrator_can_remove_the_user_creation_permission_from_administrators(): void
+    {
+        $superAdmin = $this->userWithRole('super_admin');
+        $adminRole = Role::where('name', 'admin')->firstOrFail();
+        $createUsersPermissionId = Permission::where('name', 'users.create')->value('id');
+        $remainingPermissionIds = $adminRole->permissions()
+            ->where('permissions.id', '!=', $createUsersPermissionId)
+            ->pluck('permissions.id')
+            ->all();
+
+        $this->actingAs($superAdmin)->put(route('roles.update', $adminRole), [
+            'name' => $adminRole->name,
+            'label' => $adminRole->label,
+            'description' => $adminRole->description,
+            'permissions' => $remainingPermissionIds,
+        ])->assertRedirect(route('roles.index'));
+
+        $administrator = $this->userWithRole('admin');
+        $this->actingAs($administrator)->get('/users/create')->assertForbidden();
+        $this->post('/users', [])->assertForbidden();
     }
 
     public function test_inactive_accounts_cannot_start_a_session(): void
@@ -328,12 +365,15 @@ class SecureAccessTest extends TestCase
         }
     }
 
-    public function test_database_seeder_initializes_roles_without_legacy_demo_accounts_or_products(): void
+    public function test_database_seeder_initializes_secure_access_roles_without_legacy_shop_tables(): void
     {
         $this->seed();
 
-        $this->assertDatabaseCount('roles', 4);
-        $this->assertDatabaseCount('products', 0);
+        $this->assertDatabaseCount('roles', 5);
+        $this->assertFalse(Schema::hasTable('products'));
+        $this->assertFalse(Schema::hasTable('clients'));
+        $this->assertFalse(Schema::hasTable('orders'));
+        $this->assertFalse(Schema::hasTable('order_items'));
         $this->assertDatabaseMissing('users', ['email' => 'admin1@example.com']);
         $this->assertDatabaseMissing('users', ['email' => 'client1@example.com']);
     }
@@ -341,6 +381,9 @@ class SecureAccessTest extends TestCase
     public function test_database_seeder_creates_test_accounts_and_permission_examples(): void
     {
         $settings = [
+            'SECUREACCESS_SUPERADMIN_NAME' => 'Super administrateur de test',
+            'SECUREACCESS_SUPERADMIN_EMAIL' => 'superadmin.seed@example.com',
+            'SECUREACCESS_SUPERADMIN_PASSWORD' => 'SuperA8!',
             'SECUREACCESS_TEST_ADMIN_NAME' => 'Admin de test',
             'SECUREACCESS_TEST_ADMIN_EMAIL' => 'admin.seed@example.com',
             'SECUREACCESS_TEST_ADMIN_PASSWORD' => 'secret-admin-test-2026',
@@ -389,7 +432,10 @@ class SecureAccessTest extends TestCase
         $admin = User::where('email', 'admin.seed@example.com')->firstOrFail();
         $developer = User::where('email', 'user.seed@example.com')->firstOrFail();
         $manager = User::where('email', 'manager.seed@example.com')->firstOrFail();
+        $superAdmin = User::where('email', 'superadmin.seed@example.com')->firstOrFail();
 
+        $this->assertTrue($superAdmin->hasRole('super_admin'));
+        $this->assertTrue(Hash::check('SuperA8!', $superAdmin->password));
         $this->assertTrue($admin->hasRole('admin'));
         $this->assertFalse($admin->hasRole('super_admin'));
         $this->assertTrue(Hash::check('secret-admin-test-2026', $admin->password));

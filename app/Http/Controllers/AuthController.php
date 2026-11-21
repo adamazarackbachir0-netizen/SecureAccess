@@ -109,28 +109,28 @@ class AuthController extends Controller
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
-            'password' => ['required', 'string', 'min:8', 'confirmed'],
+            'password' => ['required', 'string', 'min:12', 'confirmed'],
         ]);
 
-        if (! Role::where('name', 'developer')->exists()) {
+        if (! Role::where('name', 'employee')->exists()) {
             app(RolePermissionSeeder::class)->run();
         }
-        $developerRole = Role::where('name', 'developer')->firstOrFail();
-        $user = DB::transaction(function () use ($data, $developerRole) {
+        $employeeRole = Role::where('name', 'employee')->firstOrFail();
+        $user = DB::transaction(function () use ($data, $employeeRole) {
             $user = User::create([
                 'name' => $data['name'],
                 'email' => $data['email'],
                 'password' => Hash::make($data['password']),
                 'is_active' => true,
             ]);
-            $user->roles()->sync([$developerRole->id]);
+            $user->roles()->sync([$employeeRole->id]);
 
             return $user;
         });
 
         Auth::login($user);
         $request->session()->regenerate();
-        $this->activityLogger->record($request, 'users.created', 'success', 'Création du compte par inscription.', $user, 'user', (string) $user->id);
+        $this->activityLogger->record($request, 'users.created', 'success', 'Création du compte Employé par inscription.', $user, 'user', (string) $user->id);
 
         return redirect()->route('secure.dashboard');
     }

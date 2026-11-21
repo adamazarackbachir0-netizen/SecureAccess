@@ -22,15 +22,15 @@ Then continue:
 php artisan key:generate
 npm install
 npm run build
-php artisan migrate --seed
+php artisan migrate:fresh --seed
 php artisan serve
 ```
 
-Ouvrir `http://127.0.0.1:8000`. Les sessions utilisent la base de données par défaut de Laravel.
+`migrate:fresh` supprime toutes les tables et toutes les données de la base sélectionnée avant de créer le schéma SecureAccess. Ne l’exécuter que si la base ne contient rien à conserver. Ouvrir `http://127.0.0.1:8000`. Les sessions utilisent la base de données par défaut de Laravel.
 
 ### Premier Super administrateur
 
-Avant `php artisan migrate --seed`, renseigner ces variables dans `.env` :
+Avant `php artisan migrate:fresh --seed`, renseigner ces variables dans `.env` :
 
 ```dotenv
 SECUREACCESS_SUPERADMIN_NAME="Super administrateur"
@@ -38,11 +38,11 @@ SECUREACCESS_SUPERADMIN_EMAIL="admin@exemple.org"
 SECUREACCESS_SUPERADMIN_PASSWORD="choisir-un-secret-long-et-unique"
 ```
 
-Le compte est créé uniquement si ces trois variables sont renseignées, avec un mot de passe d’au moins 12 caractères. Aucun compte de démonstration ni mot de passe privilégié par défaut n’est créé.
+Le compte est créé uniquement si ces trois variables sont renseignées, avec un mot de passe d’au moins 8 caractères. Aucun compte de démonstration ni mot de passe privilégié par défaut n’est créé.
 
 Pour les tests locaux, renseigner les variables `SECUREACCESS_TEST_ADMIN_*`, `SECUREACCESS_TEST_USER_*` et `SECUREACCESS_TEST_MANAGER_*` dans `.env`, avec des mots de passe distincts d’au moins 12 caractères, puis exécuter `php artisan db:seed`. Le seeder crée des comptes Administrateur, Développeur et Responsable Projet ainsi que trois projets d’exemple et leurs tâches. Ces données ne peuvent être créées qu’en environnement `local` ou `testing`.
 
-Les inscriptions publiques créent uniquement un compte Développeur. Un Super administrateur peut gérer les rôles et les permissions ; un Administrateur ne peut attribuer que les rôles Développeur et Responsable Projet.
+L’inscription publique crée un compte Employé de base, sans permission d’administration ni d’accès aux projets. Les autres comptes sont créés depuis **Utilisateurs → Ajouter un utilisateur** par un administrateur qui possède la permission `users.create`. Le Super administrateur peut accorder ou retirer cette permission dans **Rôles → Administrateur**. Un Administrateur autorisé ne peut attribuer que les rôles Employé, Développeur et Responsable Projet.
 
 ## Configuration
 
@@ -52,7 +52,7 @@ Les inscriptions publiques créent uniquement un compte Développeur. Un Super a
 - **Sessions :** `SESSION_DRIVER=database` permet de consulter les sessions actives du compte connecté.
 - **Production :** définir `APP_ENV=production`, `APP_DEBUG=false` et `SESSION_SECURE_COOKIE=true` derrière HTTPS.
 
-Les pages principales sont `/dashboard`, `/users`, `/roles`, `/permissions`, `/projects`, `/security/logs` et `/security/alerts`. Les anciennes tables de boutique restent dans l’historique des migrations afin de préserver les bases existantes, mais aucun parcours produit, client ou commande n’est exposé par l’application.
+Les six migrations de `database/migrations` définissent uniquement les comptes et sessions, les tables techniques Laravel (cache et files d’attente), les rôles et permissions, les projets et tâches, l’audit et les alertes, ainsi que les jetons d’accès API. Elles ne créent aucune table de boutique (`products`, `clients`, `orders`, `order_items`). Pour repartir de ce schéma après un ancien historique de migrations, lancer `php artisan migrate:fresh --seed` ; cette opération efface toutes les tables et données existantes de la base sélectionnée.
 
 ## Tests
 
