@@ -38,7 +38,7 @@ class SecurityController extends Controller
     public function settings()
     {
         return view('security.settings', [
-            'threshold' => (int) SystemSetting::getValue('login_attempt_threshold', (string) config('security.login_attempt_threshold', 5)),
+            'threshold' => (int) SystemSetting::getValue('login_attempt_threshold', (string) config('security.login_attempt_threshold', 3)),
             'window' => (int) SystemSetting::getValue('login_window_minutes', (string) config('security.login_window_minutes', 5)),
             'recipients' => SystemSetting::getValue('alert_recipients', (string) config('security.alert_recipients', '')),
         ]);
@@ -47,7 +47,7 @@ class SecurityController extends Controller
     public function updateSettings(Request $request, ActivityLogger $logger)
     {
         $data = $request->validate([
-            'threshold' => ['required', 'integer', 'min:2', 'max:50'],
+            'threshold' => ['required', 'integer', 'min:3', 'max:50'],
             'window' => ['required', 'integer', 'min:1', 'max:60'],
             'recipients' => ['nullable', 'string', 'max:2000'],
         ]);

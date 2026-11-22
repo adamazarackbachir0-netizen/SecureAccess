@@ -113,6 +113,41 @@ class SecureAccessTest extends TestCase
         ]);
     }
 
+    public function test_login_is_blocked_after_three_failures_and_unlocked_after_fifteen_minutes(): void
+    {
+        $user = $this->userWithRole('developer');
+
+        for ($attempt = 0; $attempt < 3; $attempt++) {
+            $response = $this->from('/login')->post('/login', [
+                'email' => $user->email,
+                'password' => 'incorrect',
+            ]);
+
+            if ($attempt < 2) {
+                $response->assertSessionHasErrors('email');
+            } else {
+                $response->assertSessionHasErrors([
+                    'email' => 'Trop d’échecs depuis cette connexion. Réessayez dans 15 minute(s).',
+                ]);
+            }
+        }
+
+        $this->assertSame(3, ActivityLog::where('action', 'auth.login_failed')->count());
+        $this->from('/login')->post('/login', [
+            'email' => $user->email,
+            'password' => 'password',
+        ])->assertSessionHasErrors('email');
+        $this->assertGuest();
+
+        $this->travel(15)->minutes();
+        $this->post('/login', [
+            'email' => $user->email,
+            'password' => 'password',
+        ])->assertRedirect(route('secure.dashboard'));
+
+        $this->assertAuthenticatedAs($user);
+    }
+
     public function test_valid_login_uses_the_users_assigned_role_without_a_role_selector(): void
     {
         $user = $this->userWithRole('developer');
@@ -241,6 +276,12 @@ class SecureAccessTest extends TestCase
         $this->assertDatabaseHas('system_settings', ['key' => 'login_attempt_threshold', 'value' => '4']);
         $this->assertDatabaseHas('system_settings', ['key' => 'login_window_minutes', 'value' => '7']);
         $this->assertDatabaseHas('system_settings', ['key' => 'alert_recipients', 'value' => 'security@example.com,admin@example.com']);
+
+        $this->put(route('security.settings.update'), [
+            'threshold' => 2,
+            'window' => 5,
+            'recipients' => 'security@example.com',
+        ])->assertSessionHasErrors('threshold');
 
         $this->put(route('security.settings.update'), [
             'threshold' => 3,

@@ -48,7 +48,7 @@ L’inscription publique crée un compte Employé de base, sans permission d’a
 
 - **Base de données :** le projet démarre avec SQLite. Pour MySQL, configurer `DB_CONNECTION=mysql`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME` et `DB_PASSWORD` dans `.env`.
 - **E-mails :** `MAIL_MAILER=log` est le mode local par défaut. Pour envoyer des réinitialisations de mot de passe et des alertes, configurer un transport SMTP, puis saisir les destinataires dans *Paramètres de sécurité*.
-- **Détection :** le seuil initial est de 5 échecs en 5 minutes. Le Super administrateur peut ajuster le seuil et la fenêtre dans l’application. La limitation courte des requêtes est en plus configurable avec `SECUREACCESS_LOGIN_LOCKOUT_MINUTES`.
+- **Connexion :** après 3 mots de passe incorrects en 5 minutes pour la même combinaison e-mail/adresse IP, les nouvelles tentatives de cette connexion sont bloquées pendant 15 minutes. Une connexion réussie remet le compteur à zéro. Le Super administrateur peut augmenter le seuil (minimum 3) et ajuster la fenêtre dans les paramètres de sécurité. Le délai de blocage est configurable avec `SECUREACCESS_LOGIN_LOCKOUT_MINUTES`.
 - **Sessions :** `SESSION_DRIVER=database` permet de consulter les sessions actives du compte connecté.
 - **Production :** définir `APP_ENV=production`, `APP_DEBUG=false` et `SESSION_SECURE_COOKIE=true` derrière HTTPS.
 

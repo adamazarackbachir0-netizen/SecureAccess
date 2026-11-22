@@ -16,9 +16,9 @@ class SecurityAlertService
 {
     public function loginFailures(Request $request, ?User $user, string $fingerprint): void
     {
-        $threshold = max(1, (int) SystemSetting::getValue(
+        $threshold = max(3, (int) SystemSetting::getValue(
             'login_attempt_threshold',
-            (string) config('security.login_attempt_threshold', 5)
+            (string) config('security.login_attempt_threshold', 3)
         ));
         $window = max(1, (int) SystemSetting::getValue(
             'login_window_minutes',

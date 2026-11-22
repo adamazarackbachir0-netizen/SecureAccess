@@ -39,13 +39,14 @@ class AuthController extends Controller
         ]);
         $email = Str::lower(trim($credentials['email']));
         $key = hash('sha256', $email.'|'.$request->ip());
+        $lockoutKey = $key.':lockout';
         $fingerprint = hash_hmac('sha256', $email, (string) config('app.key'));
 
-        $attemptThreshold = max(2, (int) SystemSetting::getValue(
+        $attemptThreshold = max(3, (int) SystemSetting::getValue(
             'login_attempt_threshold',
-            (string) config('security.login_attempt_threshold', 5)
+            (string) config('security.login_attempt_threshold', 3)
         ));
-        if (RateLimiter::tooManyAttempts($key, $attemptThreshold)) {
+        if (RateLimiter::tooManyAttempts($lockoutKey, 1)) {
             $user = User::where('email', $email)->first();
             $this->activityLogger->record(
                 $request,
@@ -59,7 +60,7 @@ class AuthController extends Controller
             $this->securityAlerts->loginFailures($request, $user, $fingerprint);
 
             throw ValidationException::withMessages([
-                'email' => 'Trop de tentatives. Veuillez réessayer dans un instant.',
+                'email' => $this->loginLockoutMessage($lockoutKey),
             ]);
         }
 
@@ -69,6 +70,7 @@ class AuthController extends Controller
             'is_active' => true,
         ])) {
             RateLimiter::clear($key);
+            RateLimiter::clear($lockoutKey);
             $request->session()->regenerate();
             $user = $request->user();
             $user->forceFill(['last_login_at' => now()])->save();
@@ -81,7 +83,11 @@ class AuthController extends Controller
             return redirect()->route('home');
         }
 
-        RateLimiter::hit($key, max(1, (int) config('security.login_lockout_minutes', 1)) * 60);
+        $windowMinutes = max(1, (int) SystemSetting::getValue(
+            'login_window_minutes',
+            (string) config('security.login_window_minutes', 5)
+        ));
+        RateLimiter::hit($key, $windowMinutes * 60);
         $user = User::where('email', $email)->first();
         $this->activityLogger->record(
             $request,
@@ -94,9 +100,26 @@ class AuthController extends Controller
         );
         $this->securityAlerts->loginFailures($request, $user, $fingerprint);
 
+        if (RateLimiter::tooManyAttempts($key, $attemptThreshold)) {
+            RateLimiter::clear($key);
+            RateLimiter::hit(
+                $lockoutKey,
+                max(1, (int) config('security.login_lockout_minutes', 15)) * 60
+            );
+        }
+
         throw ValidationException::withMessages([
-            'email' => 'Email, mot de passe ou statut du compte incorrect.',
+            'email' => RateLimiter::tooManyAttempts($lockoutKey, 1)
+                ? $this->loginLockoutMessage($lockoutKey)
+                : 'Email, mot de passe ou statut du compte incorrect.',
         ]);
+    }
+
+    private function loginLockoutMessage(string $key): string
+    {
+        $minutes = max(1, (int) ceil(RateLimiter::availableIn($key) / 60));
+
+        return "Trop d’échecs depuis cette connexion. Réessayez dans $minutes minute(s).";
     }
 
     public function showRegister()
