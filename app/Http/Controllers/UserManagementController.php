@@ -15,44 +15,39 @@ class UserManagementController extends Controller
     public function index(Request $request)
     {
         $users = User::with('roles')->when(! $request->user()->isSuperAdmin(), function ($query) {
-            $query->whereHas('roles', fn ($roles) => $roles->whereIn('name', ['employee', 'developer', 'project_manager']));
+            $query->where(function ($scope) {
+                $scope->whereDoesntHave('roles')
+                    ->orWhereHas('roles', fn ($roles) => $roles->whereIn('name', ['employee', 'developer', 'project_manager']));
+            });
         })->orderBy('name')->paginate(15);
 
         return view('users.index', compact('users'));
     }
 
-    public function create(Request $request)
+    public function create()
     {
-        $roles = $this->assignableRoles($request->user());
-
-        return view('users.form', ['account' => new User, 'roles' => $roles]);
+        return view('users.form', ['account' => new User, 'roles' => collect()]);
     }
 
     public function store(Request $request, ActivityLogger $logger)
     {
-        $roles = $this->assignableRoles($request->user());
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
-            'role_id' => ['required', Rule::in($roles->modelKeys())],
         ]);
 
-        $role = $roles->firstWhere('id', (int) $data['role_id']);
-        $user = DB::transaction(function () use ($data, $role) {
-            $user = User::create([
+        $user = DB::transaction(function () use ($data) {
+            return User::create([
                 'name' => $data['name'],
                 'email' => $data['email'],
                 'password' => Hash::make($data['password']),
-                'is_active' => true,
+                'is_active' => false,
             ]);
-            $user->roles()->sync([$role->id]);
-
-            return $user;
         });
-        $logger->record($request, 'users.created', 'success', 'Un compte utilisateur a été créé.', null, 'user', (string) $user->id);
+        $logger->record($request, 'users.created', 'success', 'Un compte a été créé sans rôle et désactivé, en attente de validation.', null, 'user', (string) $user->id);
 
-        return redirect()->route('users.index')->with('success', 'Compte créé.');
+        return redirect()->route('users.index')->with('success', 'Compte créé sans rôle et désactivé. Attribuez-lui un rôle, puis activez-le.');
     }
 
     public function edit(Request $request, User $user)
@@ -102,6 +97,7 @@ class UserManagementController extends Controller
     {
         abort_if($user->id === $request->user()->id, 422, 'Vous ne pouvez pas désactiver votre propre compte.');
         $this->authorizeTarget($request, $user);
+        abort_if(! $user->is_active && ! $user->roles()->exists(), 422, 'Attribuez un rôle avant d’activer ce compte.');
 
         $user->update(['is_active' => ! $user->is_active]);
         $logger->record(

@@ -2,12 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Role;
 use App\Models\SystemSetting;
 use App\Models\User;
 use App\Services\ActivityLogger;
 use App\Services\SecurityAlertService;
-use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -64,11 +62,17 @@ class AuthController extends Controller
             ]);
         }
 
-        if (Auth::attempt([
+        $authenticated = Auth::attempt([
             'email' => $email,
             'password' => $credentials['password'],
             'is_active' => true,
-        ])) {
+        ]);
+        if ($authenticated && ! $request->user()->roles()->exists()) {
+            Auth::logout();
+            $authenticated = false;
+        }
+
+        if ($authenticated) {
             RateLimiter::clear($key);
             RateLimiter::clear($lockoutKey);
             $request->session()->regenerate();
@@ -135,27 +139,18 @@ class AuthController extends Controller
             'password' => ['required', 'string', 'min:12', 'confirmed'],
         ]);
 
-        if (! Role::where('name', 'employee')->exists()) {
-            app(RolePermissionSeeder::class)->run();
-        }
-        $employeeRole = Role::where('name', 'employee')->firstOrFail();
-        $user = DB::transaction(function () use ($data, $employeeRole) {
-            $user = User::create([
+        $user = DB::transaction(function () use ($data) {
+            return User::create([
                 'name' => $data['name'],
                 'email' => $data['email'],
                 'password' => Hash::make($data['password']),
-                'is_active' => true,
+                'is_active' => false,
             ]);
-            $user->roles()->sync([$employeeRole->id]);
-
-            return $user;
         });
 
-        Auth::login($user);
-        $request->session()->regenerate();
-        $this->activityLogger->record($request, 'users.created', 'success', 'Création du compte Employé par inscription.', $user, 'user', (string) $user->id);
+        $this->activityLogger->record($request, 'users.created', 'success', 'Création d’un compte en attente d’attribution de rôle et d’activation.', $user, 'user', (string) $user->id);
 
-        return redirect()->route('secure.dashboard');
+        return redirect()->route('login')->with('success', 'Votre compte est en attente d’attribution d’un rôle et d’activation par un administrateur.');
     }
 
     public function logout(Request $request)

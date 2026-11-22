@@ -24,6 +24,9 @@
             <p class="eyebrow">Votre espace</p>
             <h2>Connexion</h2>
             <p>Entrez vos identifiants pour accéder à votre espace.</p>
+            @if (session('success'))
+                <div class="notice notice-success">{{ session('success') }}</div>
+            @endif
             @if ($errors->any())
                 <div class="notice notice-error">{{ $errors->first() }}</div>
             @endif
@@ -40,7 +43,7 @@
                 <button class="button button-dark" type="submit">Se connecter</button>
             </form>
             <div class="auth-footnote"><a href="{{ route('password.request') }}">Mot de passe oublié ?</a></div>
-            <div class="auth-footnote">Pas encore de compte ? <a href="{{ route('register') }}">Créer un compte Employé</a></div>
+            <div class="auth-footnote">Pas encore de compte ? <a href="{{ route('register') }}">Créer un compte</a></div>
         </section>
     </main>
 </body>

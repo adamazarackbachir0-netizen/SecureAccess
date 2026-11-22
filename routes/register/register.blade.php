@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Créer un compte Employé | SecureAccess</title>
+    <title>Créer un compte | SecureAccess</title>
     <link rel="stylesheet" href="{{ asset('css/site.css') }}">
 </head>
 <body class="auth-page">
@@ -16,13 +16,13 @@
             <div class="auth-aside-copy">
                 <p class="eyebrow">Créer un compte</p>
                 <h1>Un accès simple et sécurisé.</h1>
-                <p>Votre compte commencera avec le rôle Employé. Les droits supplémentaires sont attribués par un administrateur autorisé.</p>
+                <p>Votre compte sera créé sans rôle et restera inactif jusqu’à sa validation par un administrateur autorisé.</p>
             </div>
             <span class="auth-aside-foot">Les autorisations sont vérifiées côté serveur.</span>
         </aside>
         <section class="auth-form-wrap">
             <p class="eyebrow">Rejoignez SecureAccess</p>
-            <h2>Créer un compte Employé</h2>
+            <h2>Créer un compte</h2>
             <p>Un mot de passe d’au moins 12 caractères est requis.</p>
             @if ($errors->any())
                 <div class="notice notice-error">{{ $errors->first() }}</div>

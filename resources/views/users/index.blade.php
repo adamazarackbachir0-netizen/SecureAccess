@@ -14,14 +14,14 @@
             <div class="data-list-row">
                 <div><div class="data-list-main">{{ $account->name }}</div><div class="data-list-sub">{{ $account->email }} · {{ $account->roles->pluck('label')->join(', ') ?: 'Aucun rôle' }}</div></div>
                 <div class="inline-actions">
-                    <span class="stock-tag {{ $account->is_active ? '' : 'low' }}">{{ $account->is_active ? 'Actif' : 'Désactivé' }}</span>
+                    <span class="stock-tag {{ $account->is_active ? '' : 'low' }}">{{ $account->is_active ? 'Actif' : ($account->roles->isEmpty() ? 'En attente de rôle' : 'Désactivé') }}</span>
                     @if (auth()->user()->hasPermission('users.update'))
                         <a class="button button-outline button-small" href="{{ route('users.edit', $account) }}">Modifier</a>
                     @endif
                     @if (auth()->user()->hasPermission('users.toggle') && $account->id !== auth()->id())
                         <form method="POST" action="{{ route('users.toggle', $account) }}">
                             @csrf @method('PATCH')
-                            <button class="button button-outline button-small" type="submit">{{ $account->is_active ? 'Désactiver' : 'Activer' }}</button>
+                            <button class="button button-outline button-small" type="submit" @disabled(! $account->is_active && $account->roles->isEmpty())>{{ $account->is_active ? 'Désactiver' : 'Activer' }}</button>
                         </form>
                     @endif
                 </div>
