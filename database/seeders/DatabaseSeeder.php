@@ -24,9 +24,9 @@ class DatabaseSeeder extends Seeder
                 $superAdminEmail === ''
                 || $superAdminName === ''
                 || filter_var($superAdminEmail, FILTER_VALIDATE_EMAIL) === false
-                || strlen($superAdminPassword) < 12
+                || strlen($superAdminPassword) < 8
             ) {
-                throw new \InvalidArgumentException('Les variables du Super administrateur doivent contenir un nom, un e-mail valide et un mot de passe de 12 caractères minimum.');
+                throw new \InvalidArgumentException('Les variables du Super administrateur doivent contenir un nom, un e-mail valide et un mot de passe de 8 caractères minimum.');
             }
 
             $superAdmin = User::firstOrCreate(

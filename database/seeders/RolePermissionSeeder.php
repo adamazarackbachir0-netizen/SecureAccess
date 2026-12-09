@@ -74,6 +74,11 @@ class RolePermissionSeeder extends Seeder
                     'projects.read', 'tasks.read', 'tasks.update_status',
                 ],
             ],
+            'employee' => [
+                'label' => 'Employé',
+                'description' => 'Accès de base au tableau de bord et à son profil.',
+                'permissions' => ['dashboard.view', 'profile.update', 'sessions.read'],
+            ],
         ];
 
         foreach ($roleDefinitions as $name => $definition) {

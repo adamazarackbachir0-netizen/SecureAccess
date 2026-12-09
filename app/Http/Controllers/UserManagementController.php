@@ -15,7 +15,7 @@ class UserManagementController extends Controller
     public function index(Request $request)
     {
         $users = User::with('roles')->when(! $request->user()->isSuperAdmin(), function ($query) {
-            $query->whereHas('roles', fn ($roles) => $roles->whereIn('name', ['developer', 'project_manager']));
+            $query->whereHas('roles', fn ($roles) => $roles->whereIn('name', ['employee', 'developer', 'project_manager']));
         })->orderBy('name')->paginate(15);
 
         return view('users.index', compact('users'));
@@ -121,7 +121,7 @@ class UserManagementController extends Controller
     {
         $query = Role::query()->orderBy('label');
         if (! $actor->isSuperAdmin()) {
-            $query->whereIn('name', ['developer', 'project_manager']);
+            $query->whereIn('name', ['employee', 'developer', 'project_manager']);
         }
 
         return $query->get();
