@@ -6,6 +6,7 @@
     <meta name="theme-color" content="#f5f7f6">
     <title>@yield('title', 'SecureAccess')</title>
     <link rel="stylesheet" href="{{ asset('css/site.css') }}">
+    <script src="{{ asset('js/confirm.js') }}" defer></script>
 </head>
 <body>
     <header class="site-header">

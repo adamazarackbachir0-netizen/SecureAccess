@@ -10,7 +10,7 @@
                 <div><div class="data-list-main">{{ $role->label }} @if ($role->is_system)<span class="stock-tag">Système</span>@endif</div><div class="data-list-sub">{{ $role->name }} · {{ $role->users_count }} utilisateur(s)</div></div>
                 <div class="inline-actions"><a class="button button-outline button-small" href="{{ route('roles.edit', $role) }}">Modifier</a>
                     @if (! $role->is_system && $role->users_count === 0)
-                        <form method="POST" action="{{ route('roles.destroy', $role) }}" onsubmit="return confirm('Supprimer ce rôle ?')">@csrf @method('DELETE')<button class="button button-danger button-small" type="submit">Supprimer</button></form>
+                        <form method="POST" action="{{ route('roles.destroy', $role) }}" data-confirm="Supprimer ce rôle ?">@csrf @method('DELETE')<button class="button button-danger button-small" type="submit">Supprimer</button></form>
                     @endif
                 </div>
             </div>

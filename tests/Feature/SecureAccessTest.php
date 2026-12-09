@@ -56,6 +56,7 @@ class SecureAccessTest extends TestCase
 
     public function test_public_registration_creates_only_a_basic_employee_account(): void
     {
+        $this->seed(RolePermissionSeeder::class);
         $this->post('/register', [
             'name' => 'Nouvel employé',
             'email' => 'nouvel.employe@example.test',
@@ -383,7 +384,7 @@ class SecureAccessTest extends TestCase
         $settings = [
             'SECUREACCESS_SUPERADMIN_NAME' => 'Super administrateur de test',
             'SECUREACCESS_SUPERADMIN_EMAIL' => 'superadmin.seed@example.com',
-            'SECUREACCESS_SUPERADMIN_PASSWORD' => 'SuperA8!',
+            'SECUREACCESS_SUPERADMIN_PASSWORD' => 'SuperAdmin-Seed-2026!',
             'SECUREACCESS_TEST_ADMIN_NAME' => 'Admin de test',
             'SECUREACCESS_TEST_ADMIN_EMAIL' => 'admin.seed@example.com',
             'SECUREACCESS_TEST_ADMIN_PASSWORD' => 'secret-admin-test-2026',
@@ -435,7 +436,7 @@ class SecureAccessTest extends TestCase
         $superAdmin = User::where('email', 'superadmin.seed@example.com')->firstOrFail();
 
         $this->assertTrue($superAdmin->hasRole('super_admin'));
-        $this->assertTrue(Hash::check('SuperA8!', $superAdmin->password));
+        $this->assertTrue(Hash::check('SuperAdmin-Seed-2026!', $superAdmin->password));
         $this->assertTrue($admin->hasRole('admin'));
         $this->assertFalse($admin->hasRole('super_admin'));
         $this->assertTrue(Hash::check('secret-admin-test-2026', $admin->password));

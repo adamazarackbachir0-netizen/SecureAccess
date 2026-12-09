@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Créer un compte Employé | SecureAccess</title>
+    <link rel="stylesheet" href="{{ asset('css/site.css') }}">
+</head>
+<body class="auth-page">
+    <main class="auth-card">
+        <aside class="auth-aside">
+            <a class="brand" href="{{ route('home') }}">
+                <span class="brand-mark">S</span>
+                <span>SECUREACCESS<span class="brand-sub">GESTION SÉCURISÉE DES ACCÈS</span></span>
+            </a>
+            <div class="auth-aside-copy">
+                <p class="eyebrow">Créer un compte</p>
+                <h1>Un accès simple et sécurisé.</h1>
+                <p>Votre compte commencera avec le rôle Employé. Les droits supplémentaires sont attribués par un administrateur autorisé.</p>
+            </div>
+            <span class="auth-aside-foot">Les autorisations sont vérifiées côté serveur.</span>
+        </aside>
+        <section class="auth-form-wrap">
+            <p class="eyebrow">Rejoignez SecureAccess</p>
+            <h2>Créer un compte Employé</h2>
+            <p>Un mot de passe d’au moins 12 caractères est requis.</p>
+            @if ($errors->any())
+                <div class="notice notice-error">{{ $errors->first() }}</div>
+            @endif
+            <form class="auth-form" action="{{ route('register.store') }}" method="POST">
+                @csrf
+                <div class="form-field">
+                    <label for="name">Nom complet</label>
+                    <input type="text" name="name" id="name" value="{{ old('name') }}" autocomplete="name" required maxlength="255">
+                </div>
+                <div class="form-field">
+                    <label for="email">Adresse e-mail</label>
+                    <input type="email" name="email" id="email" value="{{ old('email') }}" autocomplete="email" required maxlength="255">
+                </div>
+                <div class="form-field">
+                    <label for="password">Mot de passe</label>
+                    <input type="password" name="password" id="password" autocomplete="new-password" minlength="12" required>
+                </div>
+                <div class="form-field">
+                    <label for="password_confirmation">Confirmer le mot de passe</label>
+                    <input type="password" name="password_confirmation" id="password_confirmation" autocomplete="new-password" minlength="12" required>
+                </div>
+                <button class="button button-dark" type="submit">Créer mon compte</button>
+            </form>
+            <div class="auth-footnote">Vous avez déjà un compte ? <a href="{{ route('login') }}">Se connecter</a></div>
+        </section>
+    </main>
+</body>
+</html>

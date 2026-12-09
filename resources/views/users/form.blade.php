@@ -13,8 +13,8 @@
                 <div class="form-field"><label for="email">Adresse e-mail</label><input id="email" name="email" type="email" value="{{ old('email', $account->email) }}" required maxlength="255"></div>
                 <div class="form-field full"><label for="role_id">Rôle</label><select id="role_id" name="role_id" required>@foreach ($roles as $role)<option value="{{ $role->id }}" @selected(old('role_id', $account->roles->first()?->id) == $role->id)>{{ $role->label }}</option>@endforeach</select></div>
                 @if (! $account->exists)
-                    <div class="form-field"><label for="password">Mot de passe provisoire (8 caractères minimum)</label><input id="password" name="password" type="password" minlength="8" required></div>
-                    <div class="form-field"><label for="password_confirmation">Confirmation</label><input id="password_confirmation" name="password_confirmation" type="password" minlength="8" required></div>
+                    <div class="form-field"><label for="password">Mot de passe provisoire (12 caractères minimum)</label><input id="password" name="password" type="password" minlength="12" autocomplete="new-password" required></div>
+                    <div class="form-field"><label for="password_confirmation">Confirmation</label><input id="password_confirmation" name="password_confirmation" type="password" minlength="12" autocomplete="new-password" required></div>
                 @endif
             </div>
             <div class="form-actions"><button class="button button-dark" type="submit">Enregistrer</button><a class="button button-outline" href="{{ route('users.index') }}">Annuler</a></div>

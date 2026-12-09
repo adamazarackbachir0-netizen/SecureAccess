@@ -12,15 +12,19 @@ use App\Http\Controllers\UserManagementController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => view('secure-home'))->name('home');
-Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-Route::post('/login', [AuthController::class, 'login'])->name('login.store');
 Route::middleware('guest')->group(function () {
+    Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login')->name('login.store');
     Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
-    Route::post('/register', [AuthController::class, 'register'])->name('register.store');
     Route::get('/forgot-password', [AuthController::class, 'showForgotPassword'])->name('password.request');
-    Route::post('/forgot-password', [AuthController::class, 'sendResetLink'])->name('password.email');
     Route::get('/reset-password/{token}', [AuthController::class, 'showResetPassword'])->name('password.reset');
-    Route::post('/reset-password', [AuthController::class, 'resetPassword'])->name('password.update');
+
+    // Formulaires publics limités à 5 envois par minute et par IP (voir AppServiceProvider).
+    Route::middleware('throttle:auth-forms')->group(function () {
+        Route::post('/register', [AuthController::class, 'register'])->name('register.store');
+        Route::post('/forgot-password', [AuthController::class, 'sendResetLink'])->name('password.email');
+        Route::post('/reset-password', [AuthController::class, 'resetPassword'])->name('password.update');
+    });
 });
 
 Route::middleware(['auth', 'active'])->group(function () {
@@ -87,9 +91,13 @@ Route::middleware(['auth', 'active'])->group(function () {
     });
     Route::middleware('permission:profile.update')->group(function () {
         Route::get('/account', [ProfileController::class, 'edit'])->name('account.edit');
-        Route::put('/account', [ProfileController::class, 'update'])->name('account.update');
+        Route::put('/account', [ProfileController::class, 'update'])->middleware('throttle:account-security')->name('account.update');
+        Route::put('/account/password', [ProfileController::class, 'updatePassword'])->middleware('throttle:account-security')->name('account.password');
     });
     Route::middleware('permission:sessions.read')->group(function () {
         Route::get('/sessions', [ProfileController::class, 'sessions'])->name('sessions.index');
+        // Chaque utilisateur ne peut fermer que ses propres sessions (vérifié dans le contrôleur).
+        Route::delete('/sessions/others', [ProfileController::class, 'destroyOtherSessions'])->middleware('throttle:account-security')->name('sessions.destroy-others');
+        Route::delete('/sessions/{session}', [ProfileController::class, 'destroySession'])->where('session', '[a-f0-9]{64}')->name('sessions.destroy');
     });
 });
