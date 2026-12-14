@@ -6,7 +6,10 @@ use App\Models\SystemSetting;
 use App\Models\User;
 use App\Services\ActivityLogger;
 use App\Services\SecurityAlertService;
+<<<<<<< HEAD
 use Illuminate\Http\JsonResponse;
+=======
+>>>>>>> 003c88ed927f3f8c192ca61fb729340b0719843c
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -15,6 +18,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rules\Password as PasswordRule;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
@@ -27,7 +31,7 @@ class AuthController extends Controller
 
     public function showLogin()
     {
-        return view()->file(base_path('routes/login/login.blade.php'));
+        return view('auth.login');
     }
 
     public function captureLoginUserFingerprint(Request $request): JsonResponse
@@ -163,7 +167,7 @@ class AuthController extends Controller
     }
     public function showRegister()
     {
-        return view()->file(base_path('routes/register/register.blade.php'));
+        return view('auth.register');
     }
 
     public function register(Request $request)
@@ -171,11 +175,23 @@ class AuthController extends Controller
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
-            'password' => ['required', 'string', 'min:12', 'confirmed'],
+            'password' => ['required', 'string', 'confirmed', PasswordRule::defaults()],
         ]);
 
+<<<<<<< HEAD
         $user = DB::transaction(function () use ($data) {
             return User::create([
+=======
+        // Les rôles doivent être créés par « php artisan db:seed », jamais pendant une requête.
+        $employeeRole = Role::where('name', 'employee')->first();
+        abort_if(
+            $employeeRole === null,
+            503,
+            'Application non initialisée : exécutez « php artisan db:seed ».'
+        );
+        $user = DB::transaction(function () use ($data, $employeeRole) {
+            $user = User::create([
+>>>>>>> 003c88ed927f3f8c192ca61fb729340b0719843c
                 'name' => $data['name'],
                 'email' => $data['email'],
                 'password' => Hash::make($data['password']),
@@ -230,7 +246,7 @@ class AuthController extends Controller
         $data = $request->validate([
             'token' => ['required'],
             'email' => ['required', 'email'],
-            'password' => ['required', 'string', 'min:12', 'confirmed'],
+            'password' => ['required', 'string', 'confirmed', PasswordRule::defaults()],
         ]);
 
         $status = Password::reset($data, function (User $user, string $password): void {

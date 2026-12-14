@@ -74,6 +74,7 @@ class SecureAccessTest extends TestCase
 
     public function test_public_registration_creates_an_inactive_unassigned_account_without_logging_in(): void
     {
+        $this->seed(RolePermissionSeeder::class);
         $this->post('/register', [
             'name' => 'Nouvel utilisateur',
             'email' => 'nouvel.employe@example.test',
@@ -787,7 +788,25 @@ class SecureAccessTest extends TestCase
 
     public function test_database_seeder_creates_documented_test_accounts_and_permission_examples(): void
     {
+<<<<<<< HEAD
         $this->seed(DatabaseSeeder::class);
+=======
+        $settings = [
+            'SECUREACCESS_SUPERADMIN_NAME' => 'Super administrateur de test',
+            'SECUREACCESS_SUPERADMIN_EMAIL' => 'superadmin.seed@example.com',
+            'SECUREACCESS_SUPERADMIN_PASSWORD' => 'SuperAdmin-Seed-2026!',
+            'SECUREACCESS_TEST_ADMIN_NAME' => 'Admin de test',
+            'SECUREACCESS_TEST_ADMIN_EMAIL' => 'admin.seed@example.com',
+            'SECUREACCESS_TEST_ADMIN_PASSWORD' => 'secret-admin-test-2026',
+            'SECUREACCESS_TEST_USER_NAME' => 'Utilisateur de test',
+            'SECUREACCESS_TEST_USER_EMAIL' => 'user.seed@example.com',
+            'SECUREACCESS_TEST_USER_PASSWORD' => 'secret-user-test-2026',
+            'SECUREACCESS_TEST_MANAGER_NAME' => 'Responsable de test',
+            'SECUREACCESS_TEST_MANAGER_EMAIL' => 'manager.seed@example.com',
+            'SECUREACCESS_TEST_MANAGER_PASSWORD' => 'secret-manager-test-2026',
+        ];
+        $previous = [];
+>>>>>>> 003c88ed927f3f8c192ca61fb729340b0719843c
 
         $superAdmin = User::where('email', 'superadmin.test@example.com')->firstOrFail();
         $admin = User::where('email', 'admin.test@example.com')->firstOrFail();
@@ -795,7 +814,7 @@ class SecureAccessTest extends TestCase
         $manager = User::where('email', 'manager.test@example.com')->firstOrFail();
 
         $this->assertTrue($superAdmin->hasRole('super_admin'));
-        $this->assertTrue(Hash::check('SuperA8!', $superAdmin->password));
+        $this->assertTrue(Hash::check('SuperAdmin-Seed-2026!', $superAdmin->password));
         $this->assertTrue($admin->hasRole('admin'));
         $this->assertFalse($admin->hasRole('super_admin'));
         $this->assertTrue(Hash::check('AdminTest2026!', $admin->password));

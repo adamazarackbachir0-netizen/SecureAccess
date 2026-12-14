@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Password;
 
 class UserManagementController extends Controller
 {
@@ -34,7 +35,12 @@ class UserManagementController extends Controller
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
+<<<<<<< HEAD
             'password' => ['required', 'string', 'min:12', 'confirmed'],
+=======
+            'password' => ['required', 'string', 'confirmed', Password::defaults()],
+            'role_id' => ['required', Rule::in($roles->modelKeys())],
+>>>>>>> 003c88ed927f3f8c192ca61fb729340b0719843c
         ]);
 
         $user = DB::transaction(function () use ($data) {

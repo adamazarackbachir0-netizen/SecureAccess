@@ -38,7 +38,11 @@ SECUREACCESS_SUPERADMIN_EMAIL="admin@exemple.org"
 SECUREACCESS_SUPERADMIN_PASSWORD="choisir-un-secret-long-et-unique"
 ```
 
+<<<<<<< HEAD
 Le compte personnalisé est créé uniquement si ces trois variables sont renseignées, avec un mot de passe d’au moins 8 caractères. En production, aucun compte de démonstration ni mot de passe privilégié par défaut n’est créé.
+=======
+Le compte est créé uniquement si ces trois variables sont renseignées, avec un mot de passe d’au moins 12 caractères. Aucun compte de démonstration ni mot de passe privilégié par défaut n’est créé.
+>>>>>>> 003c88ed927f3f8c192ca61fb729340b0719843c
 
 En environnement `local` ou `testing`, `php artisan db:seed` crée les comptes de démonstration définis dans `database/seeders/DatabaseSeeder.php` :
 
@@ -63,6 +67,15 @@ L’inscription publique et la création depuis **Utilisateurs → Ajouter un ut
 - **Journaux de connexion :** les connexions enregistrent l’adresse IP, le User-Agent complet, la langue acceptée et, si le navigateur les fournit, la résolution, le fuseau horaire, le nombre de cœurs et le niveau de batterie. Ces métadonnées sont des signaux indicatifs, pas une preuve d’identité. Si l’application est derrière un proxy, configurer les proxies de confiance Laravel pour que `request()->ip()` reflète l’adresse IP d’origine.
 
 Les migrations de `database/migrations` définissent uniquement les comptes et sessions, les tables techniques Laravel (cache et files d’attente), les rôles et permissions, les projets et tâches, l’audit et les alertes, les jetons d’accès API ainsi que le statut inactif par défaut des nouveaux comptes. Elles ne créent aucune table commerciale héritée. Pour repartir de ce schéma après un ancien historique de migrations, lancer `php artisan migrate:fresh --seed` uniquement si la base peut être effacée ; cette opération supprime toutes ses tables et données.
+
+## Mesures de sécurité
+
+- **Mots de passe :** une seule règle pour toute l’application (`Password::defaults()` dans `AppServiceProvider`) : 12 caractères minimum ; en production, les mots de passe déjà présents dans des fuites publiques sont refusés.
+- **Limitation des requêtes :** connexion limitée par compte + IP et globalement à 20 tentatives par minute et par IP ; inscription, mot de passe oublié et réinitialisation limités à 5 envois par minute et par IP.
+- **Rôles :** seul le Super administrateur peut modifier le rôle `super_admin` ; un utilisateur ne peut ni modifier un rôle qu’il possède, ni accorder une permission qu’il n’a pas.
+- **Profil :** changer d’adresse e-mail ou de mot de passe exige le mot de passe actuel ; un changement de mot de passe ferme les autres sessions et révoque les jetons API.
+- **Sessions :** chaque utilisateur peut fermer une session précise ou toutes ses autres sessions (`/sessions`). Les identifiants de session ne sont jamais affichés, seulement leur empreinte SHA-256.
+- **En-têtes HTTP :** `Content-Security-Policy` (hors mode debug), `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, et HSTS derrière HTTPS (`app/Http/Middleware/SecurityHeaders.php`). Aucun script en ligne n’est utilisé dans les vues.
 
 ## Tests
 

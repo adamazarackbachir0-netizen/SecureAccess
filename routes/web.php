@@ -12,18 +12,25 @@ use App\Http\Controllers\UserManagementController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => view('secure-home'))->name('home');
-Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-Route::post('/login', [AuthController::class, 'login'])->name('login.store');
 Route::middleware('guest')->group(function () {
+<<<<<<< HEAD
     Route::post('/login/user-fingerprint', [AuthController::class, 'captureLoginUserFingerprint'])
         ->middleware('throttle:10,1')
         ->name('login.user-fingerprint');
+=======
+    Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login')->name('login.store');
+>>>>>>> 003c88ed927f3f8c192ca61fb729340b0719843c
     Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
-    Route::post('/register', [AuthController::class, 'register'])->name('register.store');
     Route::get('/forgot-password', [AuthController::class, 'showForgotPassword'])->name('password.request');
-    Route::post('/forgot-password', [AuthController::class, 'sendResetLink'])->name('password.email');
     Route::get('/reset-password/{token}', [AuthController::class, 'showResetPassword'])->name('password.reset');
-    Route::post('/reset-password', [AuthController::class, 'resetPassword'])->name('password.update');
+
+    // Formulaires publics limités à 5 envois par minute et par IP (voir AppServiceProvider).
+    Route::middleware('throttle:auth-forms')->group(function () {
+        Route::post('/register', [AuthController::class, 'register'])->name('register.store');
+        Route::post('/forgot-password', [AuthController::class, 'sendResetLink'])->name('password.email');
+        Route::post('/reset-password', [AuthController::class, 'resetPassword'])->name('password.update');
+    });
 });
 
 Route::middleware(['auth', 'active'])->group(function () {
@@ -90,11 +97,22 @@ Route::middleware(['auth', 'active'])->group(function () {
     });
     Route::middleware('permission:profile.update')->group(function () {
         Route::get('/account', [ProfileController::class, 'edit'])->name('account.edit');
+<<<<<<< HEAD
         Route::put('/account', [ProfileController::class, 'update'])->name('account.update');
         Route::put('/account/password', [ProfileController::class, 'changePassword'])->name('account.password.update');
     });
     Route::middleware('permission:sessions.read')->group(function () {
         Route::get('/sessions', [ProfileController::class, 'sessions'])->name('sessions.index');
         Route::delete('/sessions/others', [ProfileController::class, 'revokeOtherSessions'])->name('sessions.others.revoke');
+=======
+        Route::put('/account', [ProfileController::class, 'update'])->middleware('throttle:account-security')->name('account.update');
+        Route::put('/account/password', [ProfileController::class, 'updatePassword'])->middleware('throttle:account-security')->name('account.password');
+    });
+    Route::middleware('permission:sessions.read')->group(function () {
+        Route::get('/sessions', [ProfileController::class, 'sessions'])->name('sessions.index');
+        // Chaque utilisateur ne peut fermer que ses propres sessions (vérifié dans le contrôleur).
+        Route::delete('/sessions/others', [ProfileController::class, 'destroyOtherSessions'])->middleware('throttle:account-security')->name('sessions.destroy-others');
+        Route::delete('/sessions/{session}', [ProfileController::class, 'destroySession'])->where('session', '[a-f0-9]{64}')->name('sessions.destroy');
+>>>>>>> 003c88ed927f3f8c192ca61fb729340b0719843c
     });
 });
