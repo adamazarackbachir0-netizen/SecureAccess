@@ -23,8 +23,8 @@
         </div>
     </section>
     <div class="admin-grid">
-        <article class="metric-card"><span class="metric-icon">R</span><p class="metric-label">Contrôle par rôle</p><p class="data-list-sub">Chaque action est vérifiée côté serveur selon les permissions.</p></article>
-        <article class="metric-card"><span class="metric-icon">A</span><p class="metric-label">Traçabilité</p><p class="data-list-sub">Les événements importants et tentatives refusées sont journalisés.</p></article>
-        <article class="metric-card"><span class="metric-icon">P</span><p class="metric-label">Périmètre métier</p><p class="data-list-sub">Projets et tâches ne sont accessibles qu’aux membres autorisés.</p></article>
+        <article class="metric-card"><span class="metric-icon">R</span><p class="metric-label">Contrôle par rôle</p><p class="data-list-sub">Chaque action est vérifiée côté serveur selon les permissions</p></article>
+        <article class="metric-card"><span class="metric-icon">A</span><p class="metric-label">Traçabilité</p><p class="data-list-sub">Les événements importants et tentatives refusées sont journalisés</p></article>
+        <article class="metric-card"><span class="metric-icon">P</span><p class="metric-label">Périmètre métier</p><p class="data-list-sub">Projets et tâches ne sont accessibles qu’aux membres autorisés</p></article>
     </div>
 @endsection

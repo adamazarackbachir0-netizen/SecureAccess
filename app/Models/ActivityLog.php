@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\UiLabels;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -33,42 +34,12 @@ class ActivityLog extends Model
 
     public function browserName(): string
     {
-        $userAgent = (string) $this->user_agent;
-        $browsers = [
-            'Edge' => '/Edg(?:e|A|iOS)?\//i',
-            'Opera' => '/(?:OPR|Opera)\//i',
-            'Firefox' => '/(?:Firefox|FxiOS)\//i',
-            'Chrome' => '/(?:Chrome|CriOS)\//i',
-            'Safari' => '/Safari\//i',
-        ];
-
-        foreach ($browsers as $browser => $pattern) {
-            if (preg_match($pattern, $userAgent) === 1) {
-                return $browser;
-            }
-        }
-
-        return $userAgent === '' ? 'Inconnu' : 'Autre navigateur';
+        return UiLabels::browserName($this->user_agent);
     }
 
     public function operatingSystemName(): string
     {
-        $userAgent = (string) $this->user_agent;
-        $systems = [
-            'Windows' => '/Windows NT/i',
-            'Android' => '/Android/i',
-            'iOS' => '/(?:iPhone|iPad|iPod)/i',
-            'macOS' => '/Mac OS X/i',
-            'Linux' => '/Linux/i',
-        ];
-
-        foreach ($systems as $system => $pattern) {
-            if (preg_match($pattern, $userAgent) === 1) {
-                return $system;
-            }
-        }
-
-        return $userAgent === '' ? 'Inconnu' : 'Autre système';
+        return UiLabels::operatingSystemName($this->user_agent);
     }
 
     public function deviceProfile(): array

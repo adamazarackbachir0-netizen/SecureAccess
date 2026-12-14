@@ -9,8 +9,8 @@
             @csrf
             @if ($permission->exists) @method('PUT') @endif
             <div class="form-grid">
-                <div class="form-field"><label for="name">Identifiant (ex. tasks.assign)</label><input id="name" name="name" value="{{ old('name', $permission->name) }}" pattern="[a-z][a-z0-9_]*\.[a-z][a-z0-9_.]*" required maxlength="120"></div>
-                <div class="form-field"><label for="module">Module</label><input id="module" name="module" value="{{ old('module', $permission->module) }}" required maxlength="60"></div>
+                <div class="form-field"><label for="name">Identifiant technique</label><input id="name" name="name" value="{{ old('name', $permission->name) }}" placeholder="module.action" pattern="[a-z][a-z0-9_]*\.[a-z][a-z0-9_.]*" required maxlength="120"><small>Format attendu : domaine suivi d’une action</small></div>
+                <div class="form-field"><label for="module">Module</label><input id="module" name="module" value="{{ old('module', $permission->module) }}" placeholder="Sécurité, Projets, Utilisateurs" required maxlength="60"></div>
                 <div class="form-field full"><label for="description">Description</label><input id="description" name="description" value="{{ old('description', $permission->description) }}" required maxlength="255"></div>
             </div>
             <div class="form-actions"><button class="button button-dark" type="submit">Enregistrer</button><a class="button button-outline" href="{{ route('permissions.index') }}">Annuler</a></div>

@@ -3,7 +3,7 @@
 @section('title', 'Mon profil | SecureAccess')
 
 @section('content')
-    <div class="heading-row"><div><p class="eyebrow">Compte personnel</p><h1 class="page-heading">Mon profil</h1><p class="page-description">Seules vos informations personnelles modifiables sont proposées ici.</p></div><a class="button button-outline" href="{{ route('sessions.index') }}">Mes sessions</a></div>
+    <div class="heading-row"><div><p class="eyebrow">Compte personnel</p><h1 class="page-heading">Mon profil</h1><p class="page-description">Seules vos informations personnelles modifiables sont proposées ici</p></div><a class="button button-outline" href="{{ route('sessions.index') }}">Mes sessions</a></div>
 
     <section class="form-card">
         <h2 class="section-heading">Informations personnelles</h2>
@@ -19,7 +19,7 @@
     </section>
     <section class="form-card section-spaced">
         <h2 class="section-heading">Changer le mot de passe</h2>
-        <p class="data-list-sub">Au moins 12 caractères. Une phrase de passe longue est recommandée. Vos autres sessions seront déconnectées.</p>
+        <p class="data-list-sub">Au moins 12 caractères ; vos autres sessions seront déconnectées</p>
         <form method="POST" action="{{ route('account.password') }}">@csrf @method('PUT')
             <div class="form-grid">
                 <div class="form-field"><label for="current_password">Mot de passe actuel</label><input id="current_password" name="current_password" type="password" required autocomplete="current-password"></div>

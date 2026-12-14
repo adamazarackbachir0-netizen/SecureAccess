@@ -34,7 +34,7 @@
             <form class="auth-form" action="{{ route('login.store') }}" method="POST" data-fingerprint-url="{{ route('login.user-fingerprint') }}">
                 @csrf
                 <div class="form-field">
-                    <label for="email">Adresse email</label>
+                    <label for="email">Adresse e-mail</label>
                     <input type="email" name="email" id="email" autocomplete="username" placeholder="vous@exemple.com" value="{{ old('email') }}" required>
                 </div>
                 <div class="form-field">

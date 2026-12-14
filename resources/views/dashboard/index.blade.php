@@ -7,7 +7,7 @@
         <div>
             <p class="eyebrow">Espace sécurisé</p>
             <h1 class="page-heading">Bonjour, {{ auth()->user()->name }}</h1>
-            <p class="page-description">Vue d’ensemble des informations correspondant à vos autorisations.</p>
+            <p class="page-description">Vue d’ensemble des informations correspondant à vos autorisations</p>
         </div>
         @if (auth()->user()->hasPermission('users.create'))
             <a class="button button-dark" href="{{ route('users.create') }}">Créer un compte</a>
@@ -59,9 +59,9 @@
     <div class="data-list">
         @forelse ($activities as $activity)
             <div class="data-list-row">
-                <div>
+                <div class="data-list-content">
                     <div class="data-list-main">{{ $activity->description }}</div>
-                    <div class="data-list-sub">{{ $activity->user?->name ?? 'Système' }} · {{ $activity->created_at?->format('d/m/Y H:i') }} · IP {{ $activity->ip_address ?? 'indisponible' }}</div>
+                    <div class="data-list-sub">{{ $activity->user?->name ?? 'Système' }} · {{ \App\Support\UiLabels::activityAction($activity->action) }} · {{ $activity->created_at?->format('d/m/Y H:i') }} · IP {{ $activity->ip_address ?? 'indisponible' }}</div>
                     @if ($activity->user_agent)
                         <div class="data-list-sub">{{ $activity->browserName() }} · {{ $activity->operatingSystemName() }}
                             @if ($activity->user_fingerprint && isset($activity->user_fingerprint['screen_width'], $activity->user_fingerprint['screen_height']))
@@ -73,7 +73,7 @@
                 <span class="stock-tag {{ $activity->result === 'denied' ? 'low' : '' }}">{{ $activity->result === 'denied' ? 'Refusé' : 'Enregistré' }}</span>
             </div>
         @empty
-            <div class="empty-state">Aucune activité à afficher.</div>
+            <div class="empty-state">Aucune activité à afficher</div>
         @endforelse
     </div>
 @endsection

@@ -10,7 +10,7 @@
             <div class="form-grid">
                 <div class="form-field full"><label for="name">Nom du projet</label><input id="name" name="name" value="{{ old('name', $project->name) }}" required maxlength="255"></div>
                 <div class="form-field full"><label for="description">Description</label><textarea id="description" name="description">{{ old('description', $project->description) }}</textarea></div>
-                <div class="form-field"><label for="status">État</label><select id="status" name="status" required><option value="active" @selected(old('status', $project->status ?: 'active') === 'active')>En cours</option><option value="on_hold" @selected(old('status', $project->status) === 'on_hold')>En attente</option><option value="completed" @selected(old('status', $project->status) === 'completed')>Terminé</option></select></div>
+                <div class="form-field"><label for="status">État</label><select id="status" name="status" required>@foreach (\App\Support\UiLabels::projectStatuses() as $value => $label)<option value="{{ $value }}" @selected(old('status', $project->status ?: 'active') === $value)>{{ $label }}</option>@endforeach</select></div>
                 <div class="form-field"><label for="start_date">Date de début</label><input id="start_date" name="start_date" type="date" value="{{ old('start_date', $project->start_date?->format('Y-m-d')) }}"></div>
                 <div class="form-field"><label for="end_date">Date de fin</label><input id="end_date" name="end_date" type="date" value="{{ old('end_date', $project->end_date?->format('Y-m-d')) }}"></div>
             </div>

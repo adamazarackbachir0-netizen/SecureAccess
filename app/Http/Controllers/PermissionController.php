@@ -11,7 +11,7 @@ class PermissionController extends Controller
 {
     public function index()
     {
-        $permissions = Permission::withCount('roles')->orderBy('module')->orderBy('name')->paginate(20);
+        $permissions = Permission::withCount('roles')->orderBy('module')->orderBy('name')->get();
 
         return view('permissions.index', compact('permissions'));
     }

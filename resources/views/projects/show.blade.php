@@ -3,12 +3,12 @@
 @section('title', $project->name.' | SecureAccess')
 
 @section('content')
-    <div class="heading-row"><div><p class="eyebrow">Projet · {{ $project->responsible->name }}</p><h1 class="page-heading">{{ $project->name }}</h1><p class="page-description">{{ $project->description ?: 'Aucune description.' }}</p></div>
+    <div class="heading-row"><div><p class="eyebrow">Projet · {{ $project->responsible->name }}</p><h1 class="page-heading">{{ $project->name }}</h1><p class="page-description">{{ $project->description ?: 'Aucune description' }}</p></div>
         @if (auth()->user()->isSuperAdmin() || (auth()->user()->hasRole('project_manager') && $project->responsible_user_id === auth()->id()))
             <a class="button button-outline" href="{{ route('projects.edit', $project) }}">Modifier</a>
         @endif
     </div>
-    <div class="inline-meta"><span class="stock-tag">{{ ['active' => 'En cours', 'on_hold' => 'En attente', 'completed' => 'Terminé'][$project->status] ?? $project->status }}</span><span>{{ $project->start_date?->format('d/m/Y') ?? 'Date de début non définie' }}</span><span>{{ $project->end_date?->format('d/m/Y') ?? 'Date de fin non définie' }}</span></div>
+    <div class="inline-meta"><span class="stock-tag">{{ \App\Support\UiLabels::projectStatus($project->status) }}</span><span>{{ $project->start_date?->format('d/m/Y') ?? 'Date de début non définie' }}</span><span>{{ $project->end_date?->format('d/m/Y') ?? 'Date de fin non définie' }}</span></div>
     @if (auth()->user()->hasPermission('projects.assign') && (auth()->user()->isSuperAdmin() || $project->responsible_user_id === auth()->id()))
         <section class="panel section-spaced">
             <h2 class="section-heading">Développeurs affectés</h2>
@@ -29,15 +29,15 @@
     <div class="section-topline section-spaced"><h2 class="section-heading">Tâches</h2><span>{{ $project->tasks->count() }} tâche(s)</span></div>
     <div class="data-list">
         @forelse ($project->tasks as $task)
-            <div class="data-list-row"><div><div class="data-list-main">{{ $task->title }}</div><div class="data-list-sub">{{ $task->assignee?->name ?? 'Non affectée' }} · {{ $task->due_date?->format('d/m/Y') ?? 'Sans échéance' }}</div></div>
+            <div class="data-list-row"><div class="data-list-content"><div class="data-list-main">{{ $task->title }}</div><div class="data-list-sub">{{ $task->assignee?->name ?? 'Non affectée' }} · {{ $task->due_date?->format('d/m/Y') ?? 'Sans échéance' }}</div></div>
                 @if (auth()->user()->hasPermission('tasks.update_status') && (auth()->user()->isSuperAdmin() || (auth()->user()->hasRole('project_manager') && $project->responsible_user_id === auth()->id()) || $task->assigned_user_id === auth()->id()))
-                    <form class="inline-form" method="POST" action="{{ route('tasks.status', $task) }}">@csrf @method('PATCH')<select name="status" aria-label="État de la tâche">@foreach (['todo' => 'À faire', 'in_progress' => 'En cours', 'blocked' => 'En attente', 'done' => 'Terminée'] as $status => $label)<option value="{{ $status }}" @selected($task->status === $status)>{{ $label }}</option>@endforeach</select><button class="button button-outline button-small" type="submit">Mettre à jour</button></form>
+                    <form class="inline-form" method="POST" action="{{ route('tasks.status', $task) }}">@csrf @method('PATCH')<select name="status" aria-label="État de la tâche">@foreach (\App\Support\UiLabels::taskStatuses() as $status => $label)<option value="{{ $status }}" @selected($task->status === $status)>{{ $label }}</option>@endforeach</select><button class="button button-outline button-small" type="submit">Mettre à jour</button></form>
                 @else
-                    <span class="stock-tag">{{ ['todo' => 'À faire', 'in_progress' => 'En cours', 'blocked' => 'En attente', 'done' => 'Terminée'][$task->status] ?? $task->status }}</span>
+                    <span class="stock-tag">{{ \App\Support\UiLabels::taskStatus($task->status) }}</span>
                 @endif
             </div>
         @empty
-            <div class="empty-state">Aucune tâche n’a encore été créée.</div>
+            <div class="empty-state">Aucune tâche n’a encore été créée</div>
         @endforelse
     </div>
     @if (auth()->user()->hasPermission('tasks.create') && (auth()->user()->isSuperAdmin() || $project->responsible_user_id === auth()->id()))

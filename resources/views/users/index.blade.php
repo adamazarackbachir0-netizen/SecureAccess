@@ -4,7 +4,7 @@
 
 @section('content')
     <div class="heading-row">
-        <div><p class="eyebrow">Administration</p><h1 class="page-heading">Utilisateurs</h1><p class="page-description">Les comptes affichés sont limités à votre périmètre.</p></div>
+        <div><p class="eyebrow">Administration</p><h1 class="page-heading">Utilisateurs</h1><p class="page-description">Les comptes affichés sont limités à votre périmètre</p></div>
         @if (auth()->user()->hasPermission('users.create'))
             <a class="button button-dark" href="{{ route('users.create') }}">Ajouter un utilisateur</a>
         @endif
@@ -12,7 +12,7 @@
     <div class="data-list">
         @forelse ($users as $account)
             <div class="data-list-row">
-                <div><div class="data-list-main">{{ $account->name }}</div><div class="data-list-sub">{{ $account->email }} · {{ $account->roles->pluck('label')->join(', ') ?: 'Aucun rôle' }}</div></div>
+                <div class="data-list-content"><div class="data-list-main">{{ $account->name }}</div><div class="data-list-sub">{{ $account->email }} · {{ $account->roles->pluck('label')->join(', ') ?: 'Aucun rôle' }}</div></div>
                 <div class="inline-actions">
                     <span class="stock-tag {{ $account->is_active ? '' : 'low' }}">{{ $account->is_active ? 'Actif' : ($account->roles->isEmpty() ? 'En attente de rôle' : 'Désactivé') }}</span>
                     @if (auth()->user()->hasPermission('users.update'))
@@ -27,7 +27,7 @@
                 </div>
             </div>
         @empty
-            <div class="empty-state">Aucun utilisateur ne correspond à votre périmètre.</div>
+            <div class="empty-state">Aucun utilisateur ne correspond à votre périmètre</div>
         @endforelse
     </div>
     <div class="pagination-wrap">{{ $users->links() }}</div>

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Services\ActivityLogger;
+use App\Support\UiLabels;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -90,6 +91,8 @@ class ProfileController extends Controller
                     'key' => hash('sha256', $session->id),
                     'is_current' => hash_equals($session->id, $currentId),
                     'ip_address' => $session->ip_address,
+                    'browser' => UiLabels::browserName($session->user_agent),
+                    'operating_system' => UiLabels::operatingSystemName($session->user_agent),
                     'user_agent' => $session->user_agent,
                     'last_activity' => $session->last_activity,
                 ])
