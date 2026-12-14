@@ -14,4 +14,16 @@
             <div class="form-actions"><button class="button button-dark" type="submit">Mettre à jour le profil</button></div>
         </form>
     </section>
+    <section class="form-card">
+        <h2>Modifier le mot de passe</h2>
+        <p class="page-description">Le changement du mot de passe déconnectera toutes les sessions actives du compte.</p>
+        <form method="POST" action="{{ route('account.password.update') }}">@csrf @method('PUT')
+            <div class="form-grid">
+                <div class="form-field"><label for="current_password">Mot de passe actuel</label><input id="current_password" name="current_password" type="password" autocomplete="current-password" required></div>
+                <div class="form-field"><label for="password">Nouveau mot de passe</label><input id="password" name="password" type="password" autocomplete="new-password" minlength="12" required></div>
+                <div class="form-field"><label for="password_confirmation">Confirmer le nouveau mot de passe</label><input id="password_confirmation" name="password_confirmation" type="password" autocomplete="new-password" minlength="12" required></div>
+            </div>
+            <div class="form-actions"><button class="button button-dark" type="submit">Modifier le mot de passe</button></div>
+        </form>
+    </section>
 @endsection

@@ -24,13 +24,14 @@
             <p class="eyebrow">Votre espace</p>
             <h2>Connexion</h2>
             <p>Entrez vos identifiants pour accéder à votre espace.</p>
+            <p class="auth-footnote">Pour sécuriser votre compte, des informations techniques sur votre navigateur et appareil sont enregistrées avec les connexions.</p>
             @if (session('success'))
                 <div class="notice notice-success">{{ session('success') }}</div>
             @endif
             @if ($errors->any())
                 <div class="notice notice-error">{{ $errors->first() }}</div>
             @endif
-            <form class="auth-form" action="{{ route('login.store') }}" method="POST">
+            <form class="auth-form" action="{{ route('login.store') }}" method="POST" data-fingerprint-url="{{ route('login.user-fingerprint') }}">
                 @csrf
                 <div class="form-field">
                     <label for="email">Adresse email</label>
@@ -46,5 +47,6 @@
             <div class="auth-footnote">Pas encore de compte ? <a href="{{ route('register') }}">Créer un compte</a></div>
         </section>
     </main>
+    <script src="{{ asset('js/login-fingerprint.js') }}" defer></script>
 </body>
 </html>

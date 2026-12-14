@@ -10,7 +10,7 @@
             <p>SecureAccess centralise les utilisateurs, les rôles, les projets et le suivi des activités au sein d’une plateforme unique.</p>
             @guest
                 <a class="button button-light" href="{{ route('login') }}">Se connecter</a>
-                <a class="button button-outline" href="{{ route('register') }}">Créer un compte Employé</a>
+                <a class="button button-outline" href="{{ route('register') }}">Créer un compte</a>
             @else
                 @if (auth()->user()->hasPermission('dashboard.view'))
                     <a class="button button-light" href="{{ route('secure.dashboard') }}">Accéder à mon tableau de bord</a>

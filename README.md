@@ -48,11 +48,10 @@ En environnement `local` ou `testing`, `php artisan db:seed` crée les comptes d
 | Administrateur | `admin.test@example.com` | `AdminTest2026!` |
 | Développeur | `user.test@example.com` | `UserTest2026!` |
 | Responsable Projet | `manager.test@example.com` | `ManagerTest2026!` |
-| Employé | `employee.test@example.com` | `EmployeeTest2026!` |
 
 Le seeder crée aussi trois projets et leurs tâches d’exemple. Ces comptes prédéfinis ne sont jamais créés en production. Leurs IDs numériques sont attribués automatiquement par la base et peuvent varier.
 
-L’inscription publique et la création depuis **Utilisateurs → Ajouter un utilisateur** créent un compte inactif, sans rôle et sans session ouverte. Un utilisateur autorisé ayant `users.update` attribue d’abord un rôle sur la fiche du compte ; un utilisateur autorisé ayant `users.toggle` peut ensuite l’activer. Les comptes inactifs ou sans rôle ne peuvent pas se connecter ni accéder aux routes protégées. Le Super administrateur peut accorder ou retirer ces permissions. Un Administrateur autorisé ne peut attribuer que les rôles Employé, Développeur et Responsable Projet.
+L’inscription publique et la création depuis **Utilisateurs → Ajouter un utilisateur** créent un compte inactif, sans rôle et sans session ouverte. Un utilisateur autorisé ayant `users.update` attribue d’abord un rôle sur la fiche du compte ; un utilisateur autorisé ayant `users.toggle` peut ensuite l’activer. Les comptes inactifs ou sans rôle ne peuvent pas se connecter ni accéder aux routes protégées. Le Super administrateur peut accorder ou retirer ces permissions. Un Administrateur autorisé ne peut attribuer que les rôles Développeur et Responsable Projet.
 
 ## Configuration
 
@@ -61,8 +60,9 @@ L’inscription publique et la création depuis **Utilisateurs → Ajouter un ut
 - **Connexion :** après 3 mots de passe incorrects en 5 minutes pour la même combinaison e-mail/adresse IP, les nouvelles tentatives de cette connexion sont bloquées pendant 15 minutes. Une connexion réussie remet le compteur à zéro. Le Super administrateur peut augmenter le seuil (minimum 3) et ajuster la fenêtre dans les paramètres de sécurité. Le délai de blocage est configurable avec `SECUREACCESS_LOGIN_LOCKOUT_MINUTES`.
 - **Sessions :** `SESSION_DRIVER=database` permet de consulter les sessions actives du compte connecté.
 - **Production :** définir `APP_ENV=production`, `APP_DEBUG=false` et `SESSION_SECURE_COOKIE=true` derrière HTTPS.
+- **Journaux de connexion :** les connexions enregistrent l’adresse IP, le User-Agent complet, la langue acceptée et, si le navigateur les fournit, la résolution, le fuseau horaire, le nombre de cœurs et le niveau de batterie. Ces métadonnées sont des signaux indicatifs, pas une preuve d’identité. Si l’application est derrière un proxy, configurer les proxies de confiance Laravel pour que `request()->ip()` reflète l’adresse IP d’origine.
 
-Les migrations de `database/migrations` définissent uniquement les comptes et sessions, les tables techniques Laravel (cache et files d’attente), les rôles et permissions, les projets et tâches, l’audit et les alertes, les jetons d’accès API ainsi que le statut inactif par défaut des nouveaux comptes. Elles ne créent aucune table de boutique (`products`, `clients`, `orders`, `order_items`). Pour repartir de ce schéma après un ancien historique de migrations, lancer `php artisan migrate:fresh --seed` uniquement si la base peut être effacée ; cette opération supprime toutes ses tables et données.
+Les migrations de `database/migrations` définissent uniquement les comptes et sessions, les tables techniques Laravel (cache et files d’attente), les rôles et permissions, les projets et tâches, l’audit et les alertes, les jetons d’accès API ainsi que le statut inactif par défaut des nouveaux comptes. Elles ne créent aucune table commerciale héritée. Pour repartir de ce schéma après un ancien historique de migrations, lancer `php artisan migrate:fresh --seed` uniquement si la base peut être effacée ; cette opération supprime toutes ses tables et données.
 
 ## Tests
 

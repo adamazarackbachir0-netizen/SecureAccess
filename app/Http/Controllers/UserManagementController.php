@@ -17,7 +17,7 @@ class UserManagementController extends Controller
         $users = User::with('roles')->when(! $request->user()->isSuperAdmin(), function ($query) {
             $query->where(function ($scope) {
                 $scope->whereDoesntHave('roles')
-                    ->orWhereHas('roles', fn ($roles) => $roles->whereIn('name', ['employee', 'developer', 'project_manager']));
+                    ->orWhereHas('roles', fn ($roles) => $roles->whereIn('name', ['developer', 'project_manager']));
             });
         })->orderBy('name')->paginate(15);
 
@@ -34,7 +34,7 @@ class UserManagementController extends Controller
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
-            'password' => ['required', 'string', 'min:8', 'confirmed'],
+            'password' => ['required', 'string', 'min:12', 'confirmed'],
         ]);
 
         $user = DB::transaction(function () use ($data) {
@@ -117,7 +117,7 @@ class UserManagementController extends Controller
     {
         $query = Role::query()->orderBy('label');
         if (! $actor->isSuperAdmin()) {
-            $query->whereIn('name', ['employee', 'developer', 'project_manager']);
+            $query->whereIn('name', ['developer', 'project_manager']);
         }
 
         return $query->get();

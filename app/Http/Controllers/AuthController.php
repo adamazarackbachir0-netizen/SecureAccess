@@ -6,6 +6,7 @@ use App\Models\SystemSetting;
 use App\Models\User;
 use App\Services\ActivityLogger;
 use App\Services\SecurityAlertService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -29,8 +30,33 @@ class AuthController extends Controller
         return view()->file(base_path('routes/login/login.blade.php'));
     }
 
+    public function captureLoginUserFingerprint(Request $request): JsonResponse
+    {
+        $fingerprint = $request->validate([
+            'screen_width' => ['nullable', 'integer', 'min:1', 'max:16384'],
+            'screen_height' => ['nullable', 'integer', 'min:1', 'max:16384'],
+            'timezone' => ['nullable', 'string', 'max:64'],
+            'hardware_concurrency' => ['nullable', 'integer', 'min:1', 'max:256'],
+            'battery_level' => ['nullable', 'numeric', 'min:0', 'max:1'],
+        ]);
+
+        if (isset($fingerprint['timezone']) && ! in_array($fingerprint['timezone'], timezone_identifiers_list(), true)) {
+            throw ValidationException::withMessages([
+                'timezone' => 'Le fuseau horaire transmis est invalide.',
+            ]);
+        }
+
+        $request->session()->put('login_user_fingerprint', array_filter(
+            $fingerprint,
+            static fn ($value) => $value !== null
+        ));
+
+        return response()->json(['captured' => true]);
+    }
+
     public function login(Request $request)
     {
+        $userFingerprint = $request->session()->pull('login_user_fingerprint');
         $credentials = $request->validate([
             'email' => ['required', 'email'],
             'password' => ['required', 'string'],
@@ -53,7 +79,8 @@ class AuthController extends Controller
                 'Une tentative de connexion a été limitée.',
                 null,
                 'login_attempt',
-                $fingerprint
+                $fingerprint,
+                $userFingerprint
             );
             $this->securityAlerts->loginFailures($request, $user, $fingerprint);
 
@@ -78,7 +105,15 @@ class AuthController extends Controller
             $request->session()->regenerate();
             $user = $request->user();
             $user->forceFill(['last_login_at' => now()])->save();
-            $this->activityLogger->record($request, 'auth.login_succeeded', 'success', 'Connexion réussie.', $user);
+            $activity = $this->activityLogger->record(
+                $request,
+                'auth.login_succeeded',
+                'success',
+                'Connexion réussie.',
+                $user,
+                userFingerprint: $userFingerprint
+            );
+            $this->securityAlerts->newLoginEnvironment($user, $activity);
 
             if ($user->hasPermission('dashboard.view')) {
                 return redirect()->route('secure.dashboard');
@@ -100,7 +135,8 @@ class AuthController extends Controller
             'Échec de connexion : identifiants invalides ou compte inactif.',
             $user,
             'login_attempt',
-            $fingerprint
+            $fingerprint,
+            $userFingerprint
         );
         $this->securityAlerts->loginFailures($request, $user, $fingerprint);
 
@@ -125,7 +161,6 @@ class AuthController extends Controller
 
         return "Trop d’échecs depuis cette connexion. Réessayez dans $minutes minute(s).";
     }
-
     public function showRegister()
     {
         return view()->file(base_path('routes/register/register.blade.php'));

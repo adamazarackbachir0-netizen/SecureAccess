@@ -12,40 +12,35 @@ class DatabaseSeeder extends Seeder
 {
     private const TEST_ACCOUNTS = [
         [
-            'name' => 'Super administrateur de test',
+            'name' => 'Super administrateur',
             'email' => 'superadmin.test@example.com',
             'password' => 'SuperA8!',
             'role' => 'super_admin',
         ],
         [
-            'name' => 'Administrateur de test',
+            'name' => 'Administrateur',
             'email' => 'admin.test@example.com',
             'password' => 'AdminTest2026!',
             'role' => 'admin',
         ],
         [
-            'name' => 'Utilisateur de test',
+            'name' => 'Utilisateur',
             'email' => 'user.test@example.com',
             'password' => 'UserTest2026!',
             'role' => 'developer',
         ],
         [
-            'name' => 'Responsable Projet de test',
+            'name' => 'Responsable Projet',
             'email' => 'manager.test@example.com',
             'password' => 'ManagerTest2026!',
             'role' => 'project_manager',
-        ],
-        [
-            'name' => 'Employé de test',
-            'email' => 'employee.test@example.com',
-            'password' => 'EmployeeTest2026!',
-            'role' => 'employee',
         ],
     ];
 
     public function run(): void
     {
         $this->call(RolePermissionSeeder::class);
+        User::where('email', 'employee.test@example.com')->delete();
         $testAccounts = $this->seedTestAccounts();
         $this->seedTestProjects($testAccounts);
 

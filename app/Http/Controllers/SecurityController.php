@@ -11,18 +11,60 @@ use Illuminate\Support\Facades\DB;
 
 class SecurityController extends Controller
 {
-    public function logs()
+    public function logs(Request $request)
     {
-        $logs = ActivityLog::with('user')->latest('created_at')->paginate(25);
+        $filters = $request->validate([
+            'action' => ['nullable', 'string', 'max:120'],
+            'result' => ['nullable', 'in:success,denied'],
+            'from' => ['nullable', 'date_format:Y-m-d'],
+            'to' => ['nullable', 'date_format:Y-m-d'],
+        ]);
 
-        return view('security.logs', compact('logs'));
+        $logs = ActivityLog::with('user')
+            ->when($filters['action'] ?? null, fn ($query, $action) =>
+                $query->where('action', 'like', '%'.$action.'%')
+            )
+            ->when($filters['result'] ?? null, fn ($query, $result) =>
+                $query->where('result', $result)
+            )
+            ->when($filters['from'] ?? null, fn ($query, $from) =>
+                $query->whereDate('created_at', '>=', $from)
+            )
+            ->when($filters['to'] ?? null, fn ($query, $to) =>
+                $query->whereDate('created_at', '<=', $to)
+            )
+            ->latest('created_at')
+            ->paginate(25)
+            ->withQueryString();
+
+        return view('security.logs', [
+            'logs' => $logs,
+            'filters' => $filters,
+        ]);
     }
 
-    public function alerts()
+    public function alerts(Request $request)
     {
-        $alerts = SecurityAlert::with('user')->latest('detected_at')->paginate(20);
+        $filters = $request->validate([
+            'status' => ['nullable', 'in:open,resolved'],
+            'severity' => ['nullable', 'in:low,medium,high,critical'],
+        ]);
 
-        return view('security.alerts', compact('alerts'));
+        $alerts = SecurityAlert::with('user')
+            ->when($filters['status'] ?? null, fn ($query, $status) =>
+                $query->where('status', $status)
+            )
+            ->when($filters['severity'] ?? null, fn ($query, $severity) =>
+                $query->where('severity', $severity)
+            )
+            ->latest('detected_at')
+            ->paginate(20)
+            ->withQueryString();
+
+        return view('security.alerts', [
+            'alerts' => $alerts,
+            'filters' => $filters,
+        ]);
     }
 
     public function resolve(Request $request, SecurityAlert $alert, ActivityLogger $logger)

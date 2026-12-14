@@ -15,6 +15,9 @@ Route::get('/', fn () => view('secure-home'))->name('home');
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->name('login.store');
 Route::middleware('guest')->group(function () {
+    Route::post('/login/user-fingerprint', [AuthController::class, 'captureLoginUserFingerprint'])
+        ->middleware('throttle:10,1')
+        ->name('login.user-fingerprint');
     Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
     Route::post('/register', [AuthController::class, 'register'])->name('register.store');
     Route::get('/forgot-password', [AuthController::class, 'showForgotPassword'])->name('password.request');
@@ -88,8 +91,10 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::middleware('permission:profile.update')->group(function () {
         Route::get('/account', [ProfileController::class, 'edit'])->name('account.edit');
         Route::put('/account', [ProfileController::class, 'update'])->name('account.update');
+        Route::put('/account/password', [ProfileController::class, 'changePassword'])->name('account.password.update');
     });
     Route::middleware('permission:sessions.read')->group(function () {
         Route::get('/sessions', [ProfileController::class, 'sessions'])->name('sessions.index');
+        Route::delete('/sessions/others', [ProfileController::class, 'revokeOtherSessions'])->name('sessions.others.revoke');
     });
 });
