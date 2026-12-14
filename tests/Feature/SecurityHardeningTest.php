@@ -38,7 +38,7 @@ class SecurityHardeningTest extends TestCase
     public function test_admin_cannot_grant_a_permission_he_does_not_have(): void
     {
         $admin = $this->adminWithRolesManage();
-        $role = Role::where('name', 'employee')->first();
+        $role = Role::where('name', 'developer')->first();
         $permission = Permission::where('name', 'security.settings')->first();
 
         $this->actingAs($admin)->put(route('roles.update', $role), [
@@ -52,7 +52,7 @@ class SecurityHardeningTest extends TestCase
     public function test_admin_can_grant_a_permission_he_has(): void
     {
         $admin = $this->adminWithRolesManage();
-        $role = Role::where('name', 'employee')->first();
+        $role = Role::where('name', 'developer')->first();
         $permission = Permission::where('name', 'dashboard.view')->first();
 
         $this->actingAs($admin)->put(route('roles.update', $role), [
@@ -65,7 +65,7 @@ class SecurityHardeningTest extends TestCase
 
     public function test_changing_email_requires_the_current_password(): void
     {
-        $user = $this->userWithRole('employee', ['password' => 'Phrase-secrete-actuelle']);
+        $user = $this->userWithRole('developer', ['password' => 'Phrase-secrete-actuelle']);
 
         $this->actingAs($user)->from('/account')->put('/account', [
             'name' => $user->name,
@@ -92,7 +92,7 @@ class SecurityHardeningTest extends TestCase
 
     public function test_changing_only_the_name_does_not_require_the_password(): void
     {
-        $user = $this->userWithRole('employee');
+        $user = $this->userWithRole('developer');
 
         $this->actingAs($user)->from('/account')->put('/account', [
             'name' => 'Nouveau nom',
@@ -105,7 +105,7 @@ class SecurityHardeningTest extends TestCase
     public function test_password_change_checks_the_current_password_and_closes_other_sessions(): void
     {
         config(['session.driver' => 'database']);
-        $user = $this->userWithRole('employee', ['password' => 'Ancienne-phrase-secrete']);
+        $user = $this->userWithRole('developer', ['password' => 'Ancienne-phrase-secrete']);
         $this->insertSession('autre-appareil-session-id-0000000000000', $user->id);
 
         $this->actingAs($user)->from('/account')->put('/account/password', [
@@ -136,7 +136,7 @@ class SecurityHardeningTest extends TestCase
     public function test_sessions_page_never_shows_raw_session_ids(): void
     {
         config(['session.driver' => 'database']);
-        $user = $this->userWithRole('employee');
+        $user = $this->userWithRole('developer');
         $this->insertSession('identifiant-secret-de-session-0000000000', $user->id);
 
         $this->actingAs($user)->get('/sessions')
@@ -148,8 +148,8 @@ class SecurityHardeningTest extends TestCase
     public function test_a_user_can_close_one_of_his_sessions_but_not_another_users_session(): void
     {
         config(['session.driver' => 'database']);
-        $user = $this->userWithRole('employee');
-        $other = $this->userWithRole('employee');
+        $user = $this->userWithRole('developer');
+        $other = $this->userWithRole('developer');
         $this->insertSession('session-de-mon-telephone-00000000000000', $user->id);
         $this->insertSession('session-d-un-autre-utilisateur-000000000', $other->id);
 
@@ -167,7 +167,7 @@ class SecurityHardeningTest extends TestCase
     public function test_logging_out_other_devices_requires_the_password(): void
     {
         config(['session.driver' => 'database']);
-        $user = $this->userWithRole('employee', ['password' => 'Phrase-secrete-actuelle']);
+        $user = $this->userWithRole('developer', ['password' => 'Phrase-secrete-actuelle']);
         $this->insertSession('session-ordinateur-bureau-0000000000000', $user->id);
 
         $this->actingAs($user)->from('/sessions')->delete('/sessions/others', ['current_password' => 'faux'])
@@ -211,7 +211,7 @@ class SecurityHardeningTest extends TestCase
             'email' => 'faible@example.test',
             'password' => 'court123',
             'password_confirmation' => 'court123',
-            'role_id' => Role::where('name', 'employee')->value('id'),
+            'role_id' => Role::where('name', 'developer')->value('id'),
         ])->assertSessionHasErrors('password');
 
         $this->assertDatabaseMissing('users', ['email' => 'faible@example.test']);
@@ -221,7 +221,7 @@ class SecurityHardeningTest extends TestCase
 
     public function test_logged_in_users_are_redirected_away_from_login_and_register(): void
     {
-        $user = $this->userWithRole('employee');
+        $user = $this->userWithRole('developer');
 
         $this->actingAs($user)->get('/login')->assertRedirect('/');
         $this->actingAs($user)->get('/register')->assertRedirect('/');
@@ -234,10 +234,12 @@ class SecurityHardeningTest extends TestCase
             'email' => 'employe@example.test',
             'password' => 'phrase-secrete-longue',
             'password_confirmation' => 'phrase-secrete-longue',
-        ])->assertStatus(503);
+        ])->assertRedirect(route('login'));
 
         $this->assertSame(0, Role::count());
-        $this->assertDatabaseMissing('users', ['email' => 'employe@example.test']);
+        $user = User::where('email', 'employe@example.test')->firstOrFail();
+        $this->assertFalse($user->is_active);
+        $this->assertCount(0, $user->roles);
     }
 
     public function test_security_headers_are_sent(): void

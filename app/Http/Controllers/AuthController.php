@@ -6,10 +6,7 @@ use App\Models\SystemSetting;
 use App\Models\User;
 use App\Services\ActivityLogger;
 use App\Services\SecurityAlertService;
-<<<<<<< HEAD
 use Illuminate\Http\JsonResponse;
-=======
->>>>>>> 003c88ed927f3f8c192ca61fb729340b0719843c
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -178,22 +175,10 @@ class AuthController extends Controller
             'password' => ['required', 'string', 'confirmed', PasswordRule::defaults()],
         ]);
 
-<<<<<<< HEAD
         $user = DB::transaction(function () use ($data) {
             return User::create([
-=======
-        // Les rôles doivent être créés par « php artisan db:seed », jamais pendant une requête.
-        $employeeRole = Role::where('name', 'employee')->first();
-        abort_if(
-            $employeeRole === null,
-            503,
-            'Application non initialisée : exécutez « php artisan db:seed ».'
-        );
-        $user = DB::transaction(function () use ($data, $employeeRole) {
-            $user = User::create([
->>>>>>> 003c88ed927f3f8c192ca61fb729340b0719843c
                 'name' => $data['name'],
-                'email' => $data['email'],
+                'email' => Str::lower(trim($data['email'])),
                 'password' => Hash::make($data['password']),
                 'is_active' => false,
             ]);

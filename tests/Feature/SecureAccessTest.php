@@ -681,7 +681,19 @@ class SecureAccessTest extends TestCase
 
         $this->actingAs($developer)->put(route('account.update'), [
             'name' => 'Développeur actualisé',
+            'email' => $developer->email,
+        ])->assertRedirect();
+
+        $this->assertDatabaseHas('activity_logs', [
+            'user_id' => $developer->id,
+            'action' => 'profile.updated',
+            'result' => 'success',
+        ]);
+
+        $this->put(route('account.update'), [
+            'name' => 'Développeur actualisé',
             'email' => 'developer.updated@example.test',
+            'current_password' => 'password',
         ])->assertRedirect();
 
         $this->assertDatabaseHas('users', [
@@ -691,14 +703,16 @@ class SecureAccessTest extends TestCase
         ]);
         $this->assertDatabaseHas('activity_logs', [
             'user_id' => $developer->id,
-            'action' => 'profile.updated',
+            'action' => 'profile.email_changed',
             'result' => 'success',
         ]);
     }
 
-    public function test_user_can_change_password_and_all_sessions_are_revoked(): void
+    public function test_user_can_change_password_and_other_sessions_are_revoked(): void
     {
+        config()->set('session.driver', 'database');
         $developer = $this->userWithRole('developer');
+        $developer->createToken('test-device');
         DB::table('sessions')->insert([
             'id' => 'session-password-change',
             'user_id' => $developer->id,
@@ -708,24 +722,24 @@ class SecureAccessTest extends TestCase
             'last_activity' => now()->timestamp,
         ]);
 
-        $this->actingAs($developer)->put(route('account.password.update'), [
+        $this->actingAs($developer)->put(route('account.password'), [
             'current_password' => 'incorrect',
             'password' => 'nouveau-mot-de-passe-long',
             'password_confirmation' => 'nouveau-mot-de-passe-long',
         ])->assertSessionHasErrors('current_password');
 
-        $this->put(route('account.password.update'), [
+        $this->put(route('account.password'), [
             'current_password' => 'password',
             'password' => 'nouveau-mot-de-passe-long',
             'password_confirmation' => 'nouveau-mot-de-passe-long',
-        ])->assertRedirect(route('login'));
+        ])->assertRedirect();
 
-        $this->assertGuest();
         $this->assertTrue(Hash::check('nouveau-mot-de-passe-long', $developer->fresh()->password));
-        $this->assertDatabaseMissing('sessions', ['user_id' => $developer->id]);
+        $this->assertDatabaseCount('personal_access_tokens', 0);
+        $this->assertDatabaseMissing('sessions', ['id' => 'session-password-change']);
         $this->assertDatabaseHas('activity_logs', [
             'user_id' => $developer->id,
-            'action' => 'profile.password_changed',
+            'action' => 'auth.password_changed',
             'result' => 'success',
         ]);
     }
@@ -760,14 +774,15 @@ class SecureAccessTest extends TestCase
 
         $this->withSession(['_session_test_marker' => true]);
         $this->app['session']->setId($currentSessionId);
-        $this->actingAs($developer)->delete(route('sessions.others.revoke'))
-            ->assertRedirect();
+        $this->actingAs($developer)->delete(route('sessions.destroy-others'), [
+            'current_password' => 'password',
+        ])->assertRedirect();
 
         $this->assertDatabaseMissing('sessions', ['id' => 'old-developer-session']);
         $this->assertDatabaseHas('sessions', ['id' => 'other-user-session', 'user_id' => $otherUser->id]);
         $this->assertDatabaseHas('activity_logs', [
             'user_id' => $developer->id,
-            'action' => 'profile.sessions_revoked',
+            'action' => 'sessions.revoked_others',
             'result' => 'success',
         ]);
     }
@@ -788,25 +803,7 @@ class SecureAccessTest extends TestCase
 
     public function test_database_seeder_creates_documented_test_accounts_and_permission_examples(): void
     {
-<<<<<<< HEAD
         $this->seed(DatabaseSeeder::class);
-=======
-        $settings = [
-            'SECUREACCESS_SUPERADMIN_NAME' => 'Super administrateur de test',
-            'SECUREACCESS_SUPERADMIN_EMAIL' => 'superadmin.seed@example.com',
-            'SECUREACCESS_SUPERADMIN_PASSWORD' => 'SuperAdmin-Seed-2026!',
-            'SECUREACCESS_TEST_ADMIN_NAME' => 'Admin de test',
-            'SECUREACCESS_TEST_ADMIN_EMAIL' => 'admin.seed@example.com',
-            'SECUREACCESS_TEST_ADMIN_PASSWORD' => 'secret-admin-test-2026',
-            'SECUREACCESS_TEST_USER_NAME' => 'Utilisateur de test',
-            'SECUREACCESS_TEST_USER_EMAIL' => 'user.seed@example.com',
-            'SECUREACCESS_TEST_USER_PASSWORD' => 'secret-user-test-2026',
-            'SECUREACCESS_TEST_MANAGER_NAME' => 'Responsable de test',
-            'SECUREACCESS_TEST_MANAGER_EMAIL' => 'manager.seed@example.com',
-            'SECUREACCESS_TEST_MANAGER_PASSWORD' => 'secret-manager-test-2026',
-        ];
-        $previous = [];
->>>>>>> 003c88ed927f3f8c192ca61fb729340b0719843c
 
         $superAdmin = User::where('email', 'superadmin.test@example.com')->firstOrFail();
         $admin = User::where('email', 'admin.test@example.com')->firstOrFail();
@@ -814,7 +811,7 @@ class SecureAccessTest extends TestCase
         $manager = User::where('email', 'manager.test@example.com')->firstOrFail();
 
         $this->assertTrue($superAdmin->hasRole('super_admin'));
-        $this->assertTrue(Hash::check('SuperAdmin-Seed-2026!', $superAdmin->password));
+        $this->assertTrue(Hash::check('SuperA8!', $superAdmin->password));
         $this->assertTrue($admin->hasRole('admin'));
         $this->assertFalse($admin->hasRole('super_admin'));
         $this->assertTrue(Hash::check('AdminTest2026!', $admin->password));

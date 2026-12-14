@@ -38,11 +38,7 @@ SECUREACCESS_SUPERADMIN_EMAIL="admin@exemple.org"
 SECUREACCESS_SUPERADMIN_PASSWORD="choisir-un-secret-long-et-unique"
 ```
 
-<<<<<<< HEAD
-Le compte personnalisé est créé uniquement si ces trois variables sont renseignées, avec un mot de passe d’au moins 8 caractères. En production, aucun compte de démonstration ni mot de passe privilégié par défaut n’est créé.
-=======
-Le compte est créé uniquement si ces trois variables sont renseignées, avec un mot de passe d’au moins 12 caractères. Aucun compte de démonstration ni mot de passe privilégié par défaut n’est créé.
->>>>>>> 003c88ed927f3f8c192ca61fb729340b0719843c
+Le compte personnalisé est créé uniquement si ces trois variables sont renseignées, avec un mot de passe d’au moins 12 caractères. En production, aucun compte de démonstration ni mot de passe privilégié par défaut n’est créé.
 
 En environnement `local` ou `testing`, `php artisan db:seed` crée les comptes de démonstration définis dans `database/seeders/DatabaseSeeder.php` :
 

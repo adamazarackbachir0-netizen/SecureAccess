@@ -17,13 +17,8 @@
                     <div class="form-field full"><p class="page-description">Le compte sera créé sans rôle et désactivé. Un administrateur devra lui attribuer un rôle, puis activer son accès.</p></div>
                 @endif
                 @if (! $account->exists)
-<<<<<<< HEAD
-                    <div class="form-field"><label for="password">Mot de passe provisoire (12 caractères minimum)</label><input id="password" name="password" type="password" minlength="12" required></div>
-                    <div class="form-field"><label for="password_confirmation">Confirmation</label><input id="password_confirmation" name="password_confirmation" type="password" minlength="12" required></div>
-=======
                     <div class="form-field"><label for="password">Mot de passe provisoire (12 caractères minimum)</label><input id="password" name="password" type="password" minlength="12" autocomplete="new-password" required></div>
                     <div class="form-field"><label for="password_confirmation">Confirmation</label><input id="password_confirmation" name="password_confirmation" type="password" minlength="12" autocomplete="new-password" required></div>
->>>>>>> 003c88ed927f3f8c192ca61fb729340b0719843c
                 @endif
             </div>
             <div class="form-actions"><button class="button button-dark" type="submit">Enregistrer</button><a class="button button-outline" href="{{ route('users.index') }}">Annuler</a></div>
