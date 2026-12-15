@@ -35,9 +35,15 @@
         </div>
     @elseif (auth()->user()->hasRole('admin'))
         <div class="admin-grid">
+<<<<<<< HEAD
             <article class="metric-card"><p class="metric-label">Employés</p><p class="metric-value">{{ number_format($metrics['employees'] ?? 0) }}</p></article>
             <article class="metric-card metric-success"><p class="metric-label">Comptes actifs</p><p class="metric-value">{{ number_format($metrics['active_users'] ?? 0) }}</p></article>
             <article class="metric-card metric-warning"><p class="metric-label">Comptes désactivés</p><p class="metric-value">{{ number_format($metrics['inactive_users'] ?? 0) }}</p></article>
+=======
+            <article class="metric-card"><p class="metric-label">Utilisateurs métier</p><p class="metric-value">{{ number_format($metrics['business_users'] ?? 0) }}</p></article>
+            <article class="metric-card"><p class="metric-label">Comptes actifs</p><p class="metric-value">{{ number_format($metrics['active_users'] ?? 0) }}</p></article>
+            <article class="metric-card"><p class="metric-label">Comptes désactivés</p><p class="metric-value">{{ number_format($metrics['inactive_users'] ?? 0) }}</p></article>
+>>>>>>> 5b507c8b937dbc38a0e2e3aa45b897e2d7b6d1cb
         </div>
     @elseif ($isProjectManager || $isDeveloper)
         <div class="admin-grid">
@@ -61,7 +67,14 @@
             <div class="data-list-row">
                 <div>
                     <div class="data-list-main">{{ $activity->description }}</div>
-                    <div class="data-list-sub">{{ $activity->user?->name ?? 'Système' }} · {{ $activity->created_at?->format('d/m/Y H:i') }}</div>
+                    <div class="data-list-sub">{{ $activity->user?->name ?? 'Système' }} · {{ $activity->created_at?->format('d/m/Y H:i') }} · IP {{ $activity->ip_address ?? 'indisponible' }}</div>
+                    @if ($activity->user_agent)
+                        <div class="data-list-sub">{{ $activity->browserName() }} · {{ $activity->operatingSystemName() }}
+                            @if ($activity->user_fingerprint && isset($activity->user_fingerprint['screen_width'], $activity->user_fingerprint['screen_height']))
+                                · {{ $activity->user_fingerprint['screen_width'] }}×{{ $activity->user_fingerprint['screen_height'] }}
+                            @endif
+                        </div>
+                    @endif
                 </div>
                 <span class="stock-tag {{ $activity->result === 'denied' ? 'low' : '' }}">{{ $activity->result === 'denied' ? 'REFUSÉ' : 'OK' }}</span>
             </div>

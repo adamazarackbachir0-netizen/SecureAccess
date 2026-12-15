@@ -11,18 +11,60 @@ use Illuminate\Support\Facades\DB;
 
 class SecurityController extends Controller
 {
-    public function logs()
+    public function logs(Request $request)
     {
-        $logs = ActivityLog::with('user')->latest('created_at')->paginate(25);
+        $filters = $request->validate([
+            'action' => ['nullable', 'string', 'max:120'],
+            'result' => ['nullable', 'in:success,denied'],
+            'from' => ['nullable', 'date_format:Y-m-d'],
+            'to' => ['nullable', 'date_format:Y-m-d'],
+        ]);
 
-        return view('security.logs', compact('logs'));
+        $logs = ActivityLog::with('user')
+            ->when($filters['action'] ?? null, fn ($query, $action) =>
+                $query->where('action', 'like', '%'.$action.'%')
+            )
+            ->when($filters['result'] ?? null, fn ($query, $result) =>
+                $query->where('result', $result)
+            )
+            ->when($filters['from'] ?? null, fn ($query, $from) =>
+                $query->whereDate('created_at', '>=', $from)
+            )
+            ->when($filters['to'] ?? null, fn ($query, $to) =>
+                $query->whereDate('created_at', '<=', $to)
+            )
+            ->latest('created_at')
+            ->paginate(25)
+            ->withQueryString();
+
+        return view('security.logs', [
+            'logs' => $logs,
+            'filters' => $filters,
+        ]);
     }
 
-    public function alerts()
+    public function alerts(Request $request)
     {
-        $alerts = SecurityAlert::with('user')->latest('detected_at')->paginate(20);
+        $filters = $request->validate([
+            'status' => ['nullable', 'in:open,resolved'],
+            'severity' => ['nullable', 'in:low,medium,high,critical'],
+        ]);
 
-        return view('security.alerts', compact('alerts'));
+        $alerts = SecurityAlert::with('user')
+            ->when($filters['status'] ?? null, fn ($query, $status) =>
+                $query->where('status', $status)
+            )
+            ->when($filters['severity'] ?? null, fn ($query, $severity) =>
+                $query->where('severity', $severity)
+            )
+            ->latest('detected_at')
+            ->paginate(20)
+            ->withQueryString();
+
+        return view('security.alerts', [
+            'alerts' => $alerts,
+            'filters' => $filters,
+        ]);
     }
 
     public function resolve(Request $request, SecurityAlert $alert, ActivityLogger $logger)
@@ -38,7 +80,7 @@ class SecurityController extends Controller
     public function settings()
     {
         return view('security.settings', [
-            'threshold' => (int) SystemSetting::getValue('login_attempt_threshold', (string) config('security.login_attempt_threshold', 5)),
+            'threshold' => (int) SystemSetting::getValue('login_attempt_threshold', (string) config('security.login_attempt_threshold', 3)),
             'window' => (int) SystemSetting::getValue('login_window_minutes', (string) config('security.login_window_minutes', 5)),
             'recipients' => SystemSetting::getValue('alert_recipients', (string) config('security.alert_recipients', '')),
         ]);
@@ -47,7 +89,7 @@ class SecurityController extends Controller
     public function updateSettings(Request $request, ActivityLogger $logger)
     {
         $data = $request->validate([
-            'threshold' => ['required', 'integer', 'min:2', 'max:50'],
+            'threshold' => ['required', 'integer', 'min:3', 'max:50'],
             'window' => ['required', 'integer', 'min:1', 'max:60'],
             'recipients' => ['nullable', 'string', 'max:2000'],
         ]);

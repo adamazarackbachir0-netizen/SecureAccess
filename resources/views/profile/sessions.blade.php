@@ -7,6 +7,11 @@
     @if (! $databaseSessions)
         <div class="notice notice-error">La configuration actuelle ne conserve pas les sessions en base. Pour les consulter, configurez SESSION_DRIVER=database.</div>
     @else
+        <form method="POST" action="{{ route('sessions.others.revoke') }}" class="form-actions">
+            @csrf
+            @method('DELETE')
+            <button class="button button-outline" type="submit">Déconnecter les autres sessions</button>
+        </form>
         <div class="data-list">
             @forelse ($sessions as $session)
                 <div class="data-list-row">

@@ -4,9 +4,13 @@ namespace App\Http\Controllers;
 
 use App\Services\ActivityLogger;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+<<<<<<< HEAD
+=======
 use Illuminate\Support\Str;
+>>>>>>> 003c88ed927f3f8c192ca61fb729340b0719843c
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 
@@ -47,6 +51,14 @@ class ProfileController extends Controller
         return back()->with('success', 'Profil mis à jour.');
     }
 
+<<<<<<< HEAD
+    public function changePassword(Request $request, ActivityLogger $logger)
+    {
+        $user = $request->user();
+        $data = $request->validate([
+            'current_password' => ['required', 'current_password'],
+            'password' => ['required', 'string', 'min:12', 'confirmed'],
+=======
     public function updatePassword(Request $request, ActivityLogger $logger)
     {
         $user = $request->user();
@@ -56,10 +68,24 @@ class ProfileController extends Controller
         ], [
             'current_password.current_password' => 'Le mot de passe actuel est incorrect.',
             'password.different' => 'Le nouveau mot de passe doit être différent de l’actuel.',
+>>>>>>> 003c88ed927f3f8c192ca61fb729340b0719843c
         ]);
 
         $user->forceFill([
             'password' => Hash::make($data['password']),
+<<<<<<< HEAD
+            'remember_token' => null,
+        ])->save();
+
+        DB::table('sessions')->where('user_id', $user->id)->delete();
+        $logger->record($request, 'profile.password_changed', 'success', 'Le mot de passe du compte a été modifié et toutes les sessions ont été révoquées.');
+
+        Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect()->route('login')->with('success', 'Mot de passe modifié. Reconnectez-vous avec votre nouveau mot de passe.');
+=======
             'remember_token' => Str::random(60),
         ])->save();
 
@@ -71,6 +97,7 @@ class ProfileController extends Controller
         $logger->record($request, 'auth.password_changed', 'success', 'Le mot de passe a été modifié depuis le profil ; les autres sessions ont été fermées.');
 
         return back()->with('success', 'Mot de passe modifié. Vos autres sessions ont été déconnectées.');
+>>>>>>> 003c88ed927f3f8c192ca61fb729340b0719843c
     }
 
     public function sessions(Request $request)
@@ -100,6 +127,27 @@ class ProfileController extends Controller
         ]);
     }
 
+<<<<<<< HEAD
+    public function revokeOtherSessions(Request $request, ActivityLogger $logger)
+    {
+        if (config('session.driver') !== 'database') {
+            abort(422, 'La révocation des sessions nécessite SESSION_DRIVER=database.');
+        }
+
+        $removed = DB::table('sessions')
+            ->where('user_id', $request->user()->id)
+            ->where('id', '!=', $request->session()->getId())
+            ->delete();
+
+        $logger->record(
+            $request,
+            'profile.sessions_revoked',
+            'success',
+            "Les autres sessions du compte ont été révoquées ($removed session(s))."
+        );
+
+        return back()->with('success', 'Les autres sessions actives ont été déconnectées.');
+=======
     public function destroySession(Request $request, string $session, ActivityLogger $logger)
     {
         abort_unless(config('session.driver') === 'database', 404);
@@ -147,5 +195,6 @@ class ProfileController extends Controller
             ->where('user_id', $request->user()->id)
             ->where('id', '!=', $request->session()->getId())
             ->delete();
+>>>>>>> 003c88ed927f3f8c192ca61fb729340b0719843c
     }
 }

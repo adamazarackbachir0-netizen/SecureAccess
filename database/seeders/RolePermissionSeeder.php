@@ -50,7 +50,7 @@ class RolePermissionSeeder extends Seeder
             ],
             'admin' => [
                 'label' => 'Administrateur',
-                'description' => 'Gestion des employés et consultation de la sécurité autorisée.',
+                'description' => 'Gestion des utilisateurs autorisés et consultation de la sécurité.',
                 'permissions' => [
                     'dashboard.view', 'profile.update', 'sessions.read',
                     'users.read', 'users.create', 'users.update', 'users.toggle',
@@ -74,11 +74,6 @@ class RolePermissionSeeder extends Seeder
                     'projects.read', 'tasks.read', 'tasks.update_status',
                 ],
             ],
-            'employee' => [
-                'label' => 'Employé',
-                'description' => 'Accès de base au tableau de bord et à son profil.',
-                'permissions' => ['dashboard.view', 'profile.update', 'sessions.read'],
-            ],
         ];
 
         foreach ($roleDefinitions as $name => $definition) {
@@ -95,6 +90,14 @@ class RolePermissionSeeder extends Seeder
                     array_map(fn (string $permission) => $permissions[$permission]->id, $definition['permissions'])
                 );
             }
+        }
+
+        $employeeRole = Role::where('name', 'employee')->first();
+        if ($employeeRole) {
+            $employeeRole->users()->get()->each->update(['is_active' => false]);
+            $employeeRole->users()->detach();
+            $employeeRole->permissions()->detach();
+            $employeeRole->delete();
         }
     }
 }

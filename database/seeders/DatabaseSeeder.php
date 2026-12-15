@@ -10,9 +10,37 @@ use Illuminate\Support\Facades\Hash;
 
 class DatabaseSeeder extends Seeder
 {
+    private const TEST_ACCOUNTS = [
+        [
+            'name' => 'Super administrateur',
+            'email' => 'superadmin.test@example.com',
+            'password' => 'SuperA8!',
+            'role' => 'super_admin',
+        ],
+        [
+            'name' => 'Administrateur',
+            'email' => 'admin.test@example.com',
+            'password' => 'AdminTest2026!',
+            'role' => 'admin',
+        ],
+        [
+            'name' => 'Utilisateur',
+            'email' => 'user.test@example.com',
+            'password' => 'UserTest2026!',
+            'role' => 'developer',
+        ],
+        [
+            'name' => 'Responsable Projet',
+            'email' => 'manager.test@example.com',
+            'password' => 'ManagerTest2026!',
+            'role' => 'project_manager',
+        ],
+    ];
+
     public function run(): void
     {
         $this->call(RolePermissionSeeder::class);
+        User::where('email', 'employee.test@example.com')->delete();
         $testAccounts = $this->seedTestAccounts();
         $this->seedTestProjects($testAccounts);
 
@@ -43,60 +71,12 @@ class DatabaseSeeder extends Seeder
 
     private function seedTestAccounts(): array
     {
-        $accounts = [
-            [
-                'name' => trim((string) env('SECUREACCESS_TEST_ADMIN_NAME')),
-                'email' => trim((string) env('SECUREACCESS_TEST_ADMIN_EMAIL')),
-                'password' => (string) env('SECUREACCESS_TEST_ADMIN_PASSWORD'),
-                'role' => 'admin',
-            ],
-            [
-                'name' => trim((string) env('SECUREACCESS_TEST_USER_NAME')),
-                'email' => trim((string) env('SECUREACCESS_TEST_USER_EMAIL')),
-                'password' => (string) env('SECUREACCESS_TEST_USER_PASSWORD'),
-                'role' => 'developer',
-            ],
-            [
-                'name' => trim((string) env('SECUREACCESS_TEST_MANAGER_NAME')),
-                'email' => trim((string) env('SECUREACCESS_TEST_MANAGER_EMAIL')),
-                'password' => (string) env('SECUREACCESS_TEST_MANAGER_PASSWORD'),
-                'role' => 'project_manager',
-            ],
-        ];
-
-        $hasConfiguration = false;
-        foreach ($accounts as $account) {
-            $hasConfiguration = $hasConfiguration
-                || $account['name'] !== ''
-                || $account['email'] !== ''
-                || $account['password'] !== '';
-        }
-
-        if (! $hasConfiguration) {
+        if (! app()->environment(['local', 'testing'])) {
             return [];
         }
 
-        if (! app()->environment(['local', 'testing'])) {
-            throw new \InvalidArgumentException('Les comptes de test SecureAccess ne peuvent être créés qu’en environnement local ou de test.');
-        }
-
-        foreach ($accounts as $account) {
-            if (
-                $account['name'] === ''
-                || filter_var($account['email'], FILTER_VALIDATE_EMAIL) === false
-                || strlen($account['password']) < 12
-            ) {
-                throw new \InvalidArgumentException('Chaque compte de test doit avoir un nom, un e-mail valide et un mot de passe de 12 caractères minimum.');
-            }
-        }
-
-        $emails = array_map(fn (array $account) => strtolower($account['email']), $accounts);
-        if (count(array_unique($emails)) !== count($emails)) {
-            throw new \InvalidArgumentException('Les e-mails des comptes de test doivent être différents.');
-        }
-
         $users = [];
-        foreach ($accounts as $account) {
+        foreach (self::TEST_ACCOUNTS as $account) {
             $user = User::updateOrCreate(
                 ['email' => $account['email']],
                 [
@@ -105,7 +85,8 @@ class DatabaseSeeder extends Seeder
                     'is_active' => true,
                 ]
             );
-            $user->roles()->sync([Role::where('name', $account['role'])->firstOrFail()->id]);
+            $role = Role::where('name', $account['role'])->firstOrFail();
+            $user->roles()->sync([$role->id]);
             $users[$account['role']] = $user;
         }
 

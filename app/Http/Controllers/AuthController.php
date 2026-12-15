@@ -2,11 +2,14 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Role;
 use App\Models\SystemSetting;
 use App\Models\User;
 use App\Services\ActivityLogger;
 use App\Services\SecurityAlertService;
+<<<<<<< HEAD
+use Illuminate\Http\JsonResponse;
+=======
+>>>>>>> 003c88ed927f3f8c192ca61fb729340b0719843c
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -31,21 +34,47 @@ class AuthController extends Controller
         return view('auth.login');
     }
 
+    public function captureLoginUserFingerprint(Request $request): JsonResponse
+    {
+        $fingerprint = $request->validate([
+            'screen_width' => ['nullable', 'integer', 'min:1', 'max:16384'],
+            'screen_height' => ['nullable', 'integer', 'min:1', 'max:16384'],
+            'timezone' => ['nullable', 'string', 'max:64'],
+            'hardware_concurrency' => ['nullable', 'integer', 'min:1', 'max:256'],
+            'battery_level' => ['nullable', 'numeric', 'min:0', 'max:1'],
+        ]);
+
+        if (isset($fingerprint['timezone']) && ! in_array($fingerprint['timezone'], timezone_identifiers_list(), true)) {
+            throw ValidationException::withMessages([
+                'timezone' => 'Le fuseau horaire transmis est invalide.',
+            ]);
+        }
+
+        $request->session()->put('login_user_fingerprint', array_filter(
+            $fingerprint,
+            static fn ($value) => $value !== null
+        ));
+
+        return response()->json(['captured' => true]);
+    }
+
     public function login(Request $request)
     {
+        $userFingerprint = $request->session()->pull('login_user_fingerprint');
         $credentials = $request->validate([
             'email' => ['required', 'email'],
             'password' => ['required', 'string'],
         ]);
         $email = Str::lower(trim($credentials['email']));
         $key = hash('sha256', $email.'|'.$request->ip());
+        $lockoutKey = $key.':lockout';
         $fingerprint = hash_hmac('sha256', $email, (string) config('app.key'));
 
-        $attemptThreshold = max(2, (int) SystemSetting::getValue(
+        $attemptThreshold = max(3, (int) SystemSetting::getValue(
             'login_attempt_threshold',
-            (string) config('security.login_attempt_threshold', 5)
+            (string) config('security.login_attempt_threshold', 3)
         ));
-        if (RateLimiter::tooManyAttempts($key, $attemptThreshold)) {
+        if (RateLimiter::tooManyAttempts($lockoutKey, 1)) {
             $user = User::where('email', $email)->first();
             $this->activityLogger->record(
                 $request,
@@ -54,25 +83,41 @@ class AuthController extends Controller
                 'Une tentative de connexion a été limitée.',
                 null,
                 'login_attempt',
-                $fingerprint
+                $fingerprint,
+                $userFingerprint
             );
             $this->securityAlerts->loginFailures($request, $user, $fingerprint);
 
             throw ValidationException::withMessages([
-                'email' => 'Trop de tentatives. Veuillez réessayer dans un instant.',
+                'email' => $this->loginLockoutMessage($lockoutKey),
             ]);
         }
 
-        if (Auth::attempt([
+        $authenticated = Auth::attempt([
             'email' => $email,
             'password' => $credentials['password'],
             'is_active' => true,
-        ])) {
+        ]);
+        if ($authenticated && ! $request->user()->roles()->exists()) {
+            Auth::logout();
+            $authenticated = false;
+        }
+
+        if ($authenticated) {
             RateLimiter::clear($key);
+            RateLimiter::clear($lockoutKey);
             $request->session()->regenerate();
             $user = $request->user();
             $user->forceFill(['last_login_at' => now()])->save();
-            $this->activityLogger->record($request, 'auth.login_succeeded', 'success', 'Connexion réussie.', $user);
+            $activity = $this->activityLogger->record(
+                $request,
+                'auth.login_succeeded',
+                'success',
+                'Connexion réussie.',
+                $user,
+                userFingerprint: $userFingerprint
+            );
+            $this->securityAlerts->newLoginEnvironment($user, $activity);
 
             if ($user->hasPermission('dashboard.view')) {
                 return redirect()->route('secure.dashboard');
@@ -81,7 +126,11 @@ class AuthController extends Controller
             return redirect()->route('home');
         }
 
-        RateLimiter::hit($key, max(1, (int) config('security.login_lockout_minutes', 1)) * 60);
+        $windowMinutes = max(1, (int) SystemSetting::getValue(
+            'login_window_minutes',
+            (string) config('security.login_window_minutes', 5)
+        ));
+        RateLimiter::hit($key, $windowMinutes * 60);
         $user = User::where('email', $email)->first();
         $this->activityLogger->record(
             $request,
@@ -90,15 +139,32 @@ class AuthController extends Controller
             'Échec de connexion : identifiants invalides ou compte inactif.',
             $user,
             'login_attempt',
-            $fingerprint
+            $fingerprint,
+            $userFingerprint
         );
         $this->securityAlerts->loginFailures($request, $user, $fingerprint);
 
+        if (RateLimiter::tooManyAttempts($key, $attemptThreshold)) {
+            RateLimiter::clear($key);
+            RateLimiter::hit(
+                $lockoutKey,
+                max(1, (int) config('security.login_lockout_minutes', 15)) * 60
+            );
+        }
+
         throw ValidationException::withMessages([
-            'email' => 'Email, mot de passe ou statut du compte incorrect.',
+            'email' => RateLimiter::tooManyAttempts($lockoutKey, 1)
+                ? $this->loginLockoutMessage($lockoutKey)
+                : 'Email, mot de passe ou statut du compte incorrect.',
         ]);
     }
 
+    private function loginLockoutMessage(string $key): string
+    {
+        $minutes = max(1, (int) ceil(RateLimiter::availableIn($key) / 60));
+
+        return "Trop d’échecs depuis cette connexion. Réessayez dans $minutes minute(s).";
+    }
     public function showRegister()
     {
         return view('auth.register');
@@ -112,6 +178,10 @@ class AuthController extends Controller
             'password' => ['required', 'string', 'confirmed', PasswordRule::defaults()],
         ]);
 
+<<<<<<< HEAD
+        $user = DB::transaction(function () use ($data) {
+            return User::create([
+=======
         // Les rôles doivent être créés par « php artisan db:seed », jamais pendant une requête.
         $employeeRole = Role::where('name', 'employee')->first();
         abort_if(
@@ -121,21 +191,17 @@ class AuthController extends Controller
         );
         $user = DB::transaction(function () use ($data, $employeeRole) {
             $user = User::create([
+>>>>>>> 003c88ed927f3f8c192ca61fb729340b0719843c
                 'name' => $data['name'],
                 'email' => $data['email'],
                 'password' => Hash::make($data['password']),
-                'is_active' => true,
+                'is_active' => false,
             ]);
-            $user->roles()->sync([$employeeRole->id]);
-
-            return $user;
         });
 
-        Auth::login($user);
-        $request->session()->regenerate();
-        $this->activityLogger->record($request, 'users.created', 'success', 'Création du compte Employé par inscription.', $user, 'user', (string) $user->id);
+        $this->activityLogger->record($request, 'users.created', 'success', 'Création d’un compte en attente d’attribution de rôle et d’activation.', $user, 'user', (string) $user->id);
 
-        return redirect()->route('secure.dashboard');
+        return redirect()->route('login')->with('success', 'Votre compte est en attente d’attribution d’un rôle et d’activation par un administrateur.');
     }
 
     public function logout(Request $request)

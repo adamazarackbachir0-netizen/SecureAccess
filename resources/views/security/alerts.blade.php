@@ -6,6 +6,15 @@
     <div class="heading-row"><div><p class="eyebrow">Surveillance</p><h1 class="page-heading">Alertes de sécurité</h1><p class="page-description">Une alerte signale un événement à examiner, pas nécessairement un compte compromis.</p></div>
         @if (auth()->user()->hasPermission('security.settings'))<a class="button button-outline" href="{{ route('security.settings') }}">Paramètres</a>@endif
     </div>
+    <section class="form-card">
+        <form method="GET" action="{{ route('security.alerts') }}">
+            <div class="form-grid">
+                <div class="form-field"><label for="status">Statut</label><select id="status" name="status"><option value="">Tous les statuts</option><option value="open" @selected(($filters['status'] ?? '') === 'open')>À traiter</option><option value="resolved" @selected(($filters['status'] ?? '') === 'resolved')>Traitées</option></select></div>
+                <div class="form-field"><label for="severity">Gravité</label><select id="severity" name="severity"><option value="">Toutes les gravités</option>@foreach (['low' => 'Faible', 'medium' => 'Moyenne', 'high' => 'Élevée', 'critical' => 'Critique'] as $value => $label)<option value="{{ $value }}" @selected(($filters['severity'] ?? '') === $value)>{{ $label }}</option>@endforeach</select></div>
+            </div>
+            <div class="form-actions"><button class="button button-dark" type="submit">Filtrer</button><a class="button button-outline" href="{{ route('security.alerts') }}">Réinitialiser</a></div>
+        </form>
+    </section>
     <div class="data-list">
         @forelse ($alerts as $alert)
             <div class="data-list-row">
