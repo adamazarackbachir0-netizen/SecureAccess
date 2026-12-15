@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#f5f7f6">
+    <meta name="theme-color" content="#070A10">
     <title>@yield('title', 'SecureAccess')</title>
     <link rel="stylesheet" href="{{ asset('css/site.css') }}">
     <script src="{{ asset('js/confirm.js') }}" defer></script>
@@ -12,8 +12,8 @@
     <header class="site-header">
         <nav class="nav-wrap">
             <a class="brand" href="{{ route('home') }}">
-                <span class="brand-mark">S</span>
-                <span>SECUREACCESS<span class="brand-sub">GESTION SÉCURISÉE DES ACCÈS</span></span>
+                @include('partials.brand-mark')
+                <span>SECUREACCESS<span class="brand-sub">ACCESS CONTROL SYSTEM</span></span>
             </a>
             <div class="nav-links">
                 @auth
@@ -43,9 +43,9 @@
             <div class="nav-actions">
                 @auth
                     @if (auth()->user()->hasPermission('profile.update'))
-                        <a class="nav-login" href="{{ route('account.edit') }}">{{ auth()->user()->name }}</a>
+                        <a class="nav-login" href="{{ route('account.edit') }}"><span class="avatar" aria-hidden="true">{{ auth()->user()->initials() }}</span><span class="nav-name">{{ auth()->user()->name }}</span></a>
                     @else
-                        <span class="nav-user">{{ auth()->user()->name }}</span>
+                        <span class="nav-user"><span class="avatar" aria-hidden="true">{{ auth()->user()->initials() }}</span><span class="nav-name">{{ auth()->user()->name }}</span></span>
                     @endif
                     <form action="{{ route('logout') }}" method="POST">
                         @csrf

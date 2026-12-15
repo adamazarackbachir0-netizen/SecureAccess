@@ -3,7 +3,7 @@
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Nouveau mot de passe | SecureAccess</title><link rel="stylesheet" href="{{ asset('css/site.css') }}"></head>
 <body class="auth-page">
     <main class="auth-card auth-card-compact">
-        <aside class="auth-aside"><a class="brand" href="{{ route('login') }}"><span class="brand-mark">S</span><span>SECUREACCESS<span class="brand-sub">GESTION SÉCURISÉE DES ACCÈS</span></span></a><div class="auth-aside-copy"><p class="eyebrow">Récupération du compte</p><h1>Choisissez un nouveau mot de passe.</h1></div><span class="auth-aside-foot">Au moins 12 caractères sont requis.</span></aside>
+        <aside class="auth-aside"><a class="brand" href="{{ route('login') }}">@include('partials.brand-mark')<span>SECUREACCESS<span class="brand-sub">ACCESS CONTROL SYSTEM</span></span></a><div class="auth-aside-copy"><p class="eyebrow">Récupération du compte</p><h1>Choisissez un nouveau mot de passe.</h1></div><span class="auth-aside-foot">Au moins 12 caractères sont requis.</span></aside>
         <section class="auth-form-wrap"><p class="eyebrow">Réinitialisation</p><h2>Nouveau mot de passe</h2><p>Le mot de passe doit comporter au moins 12 caractères.</p>
             @if ($errors->any())<div class="notice notice-error">{{ $errors->first() }}</div>@endif
             <form class="auth-form" method="POST" action="{{ route('password.update') }}">@csrf

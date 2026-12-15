@@ -11,7 +11,7 @@
             <div class="data-list-row">
                 <div><div class="data-list-main">{{ $alert->description }}</div><div class="data-list-sub">{{ $alert->type }} · {{ $alert->user?->email ?? 'Compte non identifié' }} · {{ $alert->detected_at->format('d/m/Y H:i') }}</div></div>
                 <div class="inline-actions"><span class="stock-tag {{ $alert->severity === 'high' || $alert->severity === 'critical' ? 'low' : '' }}">{{ ucfirst($alert->severity) }}</span>
-                    <span class="stock-tag">{{ $alert->status === 'resolved' ? 'Traitée' : 'À traiter' }}</span>
+                    <span class="stock-tag {{ $alert->status === 'resolved' ? '' : 'warn' }}">{{ $alert->status === 'resolved' ? 'Traitée' : 'À traiter' }}</span>
                     @if ($alert->status !== 'resolved' && auth()->user()->hasPermission('security_alerts.resolve'))
                         <form method="POST" action="{{ route('security.alerts.resolve', $alert) }}">@csrf @method('PATCH')<button class="button button-outline button-small" type="submit">Marquer traitée</button></form>
                     @endif

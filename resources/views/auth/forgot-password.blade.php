@@ -3,7 +3,7 @@
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Réinitialiser le mot de passe | SecureAccess</title><link rel="stylesheet" href="{{ asset('css/site.css') }}"></head>
 <body class="auth-page">
     <main class="auth-card auth-card-compact">
-        <aside class="auth-aside"><a class="brand" href="{{ route('login') }}"><span class="brand-mark">S</span><span>SECUREACCESS<span class="brand-sub">GESTION SÉCURISÉE DES ACCÈS</span></span></a><div class="auth-aside-copy"><p class="eyebrow">Récupération du compte</p><h1>Un lien sécurisé vous sera envoyé.</h1></div><span class="auth-aside-foot">Ne partagez jamais votre lien de réinitialisation.</span></aside>
+        <aside class="auth-aside"><a class="brand" href="{{ route('login') }}">@include('partials.brand-mark')<span>SECUREACCESS<span class="brand-sub">ACCESS CONTROL SYSTEM</span></span></a><div class="auth-aside-copy"><p class="eyebrow">Récupération du compte</p><h1>Un lien sécurisé vous sera envoyé.</h1></div><span class="auth-aside-foot">Ne partagez jamais votre lien de réinitialisation.</span></aside>
         <section class="auth-form-wrap"><p class="eyebrow">Mot de passe oublié</p><h2>Réinitialisation</h2><p>Indiquez l’adresse associée à votre compte.</p>
             @if (session('success'))<div class="notice notice-success">{{ session('success') }}</div>@endif
             @if (session('error'))<div class="notice notice-error">{{ session('error') }}</div>@endif
