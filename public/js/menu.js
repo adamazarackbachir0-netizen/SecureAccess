@@ -1,4 +1,11 @@
 document.addEventListener('DOMContentLoaded', () => {
+    const sidebarToggle = document.getElementById('sidebar-toggle');
+    if (sidebarToggle) {
+        sidebarToggle.addEventListener('click', () => {
+            document.body.classList.toggle('sidebar-open');
+        });
+    }
+
     const button = document.querySelector('.menu-button[aria-controls]');
     const menu = button ? document.getElementById(button.getAttribute('aria-controls')) : null;
     if (!button || !menu) {

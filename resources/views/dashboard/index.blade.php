@@ -19,15 +19,54 @@
     @if ($isSuperAdmin)
         <div class="admin-grid">
             @foreach ([
-                ['Utilisateurs', $metrics['users']],
-                ['Administrateurs', $metrics['admins']],
-                ['Rôles', $metrics['roles']],
-                ['Connexions réussies', $metrics['logins']],
-                ['Tentatives échouées', $metrics['failed_logins']],
-                ['Alertes ouvertes', $metrics['alerts']],
-            ] as [$label, $value])
-                <article class="metric-card"><p class="metric-label">{{ $label }}</p><p class="metric-value">{{ number_format($value) }}</p></article>
+                ['Utilisateurs', $metrics['users'], 'fa-solid fa-users', 'blue'],
+                ['Administrateurs', $metrics['admins'], 'fa-solid fa-shield-halved', 'blue'],
+                ['Rôles', $metrics['roles'], 'fa-solid fa-key', 'violet'],
+                ['Connexions réussies', $metrics['logins'], 'fa-solid fa-arrow-right-to-bracket', 'green'],
+                ['Tentatives échouées', $metrics['failed_logins'], 'fa-solid fa-triangle-exclamation', 'yellow'],
+                ['Alertes ouvertes', $metrics['alerts'], 'fa-solid fa-bell', 'red'],
+            ] as [$label, $value, $icon, $tone])
+                <article class="metric-card metric-card-rich">
+                    <span class="metric-icon tone-{{ $tone }}"><i class="{{ $icon }}" aria-hidden="true"></i></span>
+                    <div><p class="metric-label">{{ $label }}</p><p class="metric-value">{{ number_format($value) }}</p></div>
+                    <span class="metric-trend">{{ $loop->iteration <= 3 ? 'Vue globale' : 'Activité récente' }}</span>
+                </article>
             @endforeach
+        </div>
+        <div class="dashboard-analysis section-spaced">
+            <section class="panel analysis-panel">
+                <div class="section-topline">
+                    <h2 class="section-heading">Sécurité &amp; trafic des accès</h2>
+                    <span>Vue actuelle</span>
+                </div>
+                @php
+                    $chartTotal = max(1, (int) $metrics['logins'] + (int) $metrics['failed_logins'] + (int) $metrics['alerts']);
+                @endphp
+                <div class="mini-chart" aria-label="Répartition des connexions, échecs et alertes">
+                    <div class="chart-grid"></div>
+                    <div class="chart-bars">
+                        <div class="chart-column">
+                            <span class="chart-bar blue" style="height: {{ max(12, ((int) $metrics['logins'] / $chartTotal) * 100) }}%"></span>
+                            <small>Connexions</small>
+                        </div>
+                        <div class="chart-column">
+                            <span class="chart-bar red" style="height: {{ max(12, ((int) $metrics['failed_logins'] / $chartTotal) * 100) }}%"></span>
+                            <small>Échecs</small>
+                        </div>
+                        <div class="chart-column">
+                            <span class="chart-bar violet" style="height: {{ max(12, ((int) $metrics['alerts'] / $chartTotal) * 100) }}%"></span>
+                            <small>Alertes</small>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <section class="panel access-state">
+                <h2 class="section-heading">État des accès</h2>
+                <p class="page-description">Indicateurs essentiels du périmètre actuel</p>
+                <div class="access-check"><i class="fa-solid fa-check" aria-hidden="true"></i><span>Rôles configurés</span><strong>{{ number_format($metrics['roles']) }}</strong></div>
+                <div class="access-check"><i class="fa-solid fa-check" aria-hidden="true"></i><span>Administrateurs actifs</span><strong>{{ number_format($metrics['admins']) }}</strong></div>
+                <div class="access-check"><i class="fa-solid fa-check" aria-hidden="true"></i><span>Alertes à traiter</span><strong>{{ number_format($metrics['alerts']) }}</strong></div>
+            </section>
         </div>
         <div class="section-topline section-spaced">
             <h2 class="section-heading">Surveillance</h2>
