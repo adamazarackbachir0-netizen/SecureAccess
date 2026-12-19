@@ -22,3 +22,8 @@
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+.vercel
+.env.local
+.env.*.local
+!.env.example
