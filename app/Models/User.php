@@ -80,6 +80,17 @@ class User extends Authenticatable
         return $this->hasRole('super_admin');
     }
 
+    /** Initiales affichées dans l'avatar (ex. « Abdelouahed Ezzohayry » → « AE »). */
+    public function initials(): string
+    {
+        $parts = preg_split('/\s+/u', trim((string) $this->name), -1, PREG_SPLIT_NO_EMPTY) ?: ['?'];
+
+        return mb_strtoupper(implode('', array_map(
+            fn (string $part) => mb_substr($part, 0, 1),
+            array_slice($parts, 0, 2)
+        )));
+    }
+
     public function projects(): BelongsToMany
     {
         return $this->belongsToMany(Project::class);

@@ -96,7 +96,7 @@
                         <span class="security-state"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Système sécurisé</span>
                     @endif
                     <a class="topbar-profile" href="{{ auth()->user()->hasPermission('profile.update') ? route('account.edit') : '#' }}">
-                        <span class="avatar">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</span>
+                        <span class="avatar" aria-hidden="true">{{ auth()->user()->initials() }}</span>
                         <span><strong>{{ auth()->user()->name }}</strong><small>{{ auth()->user()->roles->pluck('label')->join(', ') ?: 'Utilisateur' }}</small></span>
                     </a>
                     <form class="topbar-logout" action="{{ route('logout') }}" method="POST">

@@ -10,8 +10,8 @@
     <main class="auth-card">
         <aside class="auth-aside">
             <a class="brand" href="{{ route('home') }}">
-                <span class="brand-mark">S</span>
-                <span>SECUREACCESS<span class="brand-sub">GESTION SÉCURISÉE DES ACCÈS</span></span>
+                @include('partials.brand-mark')
+                <span>SECUREACCESS<span class="brand-sub">ACCESS CONTROL SYSTEM</span></span>
             </a>
             <div class="auth-aside-copy">
                 <p class="eyebrow">Créer un compte</p>
