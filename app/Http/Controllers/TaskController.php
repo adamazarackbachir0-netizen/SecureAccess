@@ -19,7 +19,7 @@ class TaskController extends Controller
             'title' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string', 'max:10000'],
             'assigned_user_id' => ['nullable', 'integer', Rule::exists('project_user', 'user_id')->where('project_id', $project->id)],
-            'due_date' => ['nullable', 'date'],
+            'due_date' => ['nullable', 'date_format:Y-m-d'],
         ]);
 
         if (($data['assigned_user_id'] ?? null) !== null) {

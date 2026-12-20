@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Réinitialiser le mot de passe | SecureAccess</title><link rel="stylesheet" href="{{ asset('css/site.css') }}"></head>
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Réinitialiser le mot de passe | SecureAccess</title><link rel="stylesheet" href="{{ asset('css/site.css') }}?v=20261220-mobile"></head>
 <body class="auth-page">
     <main class="auth-card auth-card-compact">
         <aside class="auth-aside"><a class="brand" href="{{ route('login') }}">@include('partials.brand-mark')<span>SECUREACCESS<span class="brand-sub">ACCESS CONTROL SYSTEM</span></span></a><div class="auth-aside-copy"><p class="eyebrow">Récupération du compte</p><h1>Un lien sécurisé vous sera envoyé.</h1></div><span class="auth-aside-foot">Ne partagez jamais votre lien de réinitialisation.</span></aside>

@@ -29,7 +29,7 @@
     <div class="section-topline section-spaced"><h2 class="section-heading">Tâches</h2><span>{{ $project->tasks->count() }} tâche(s)</span></div>
     <div class="data-list">
         @forelse ($project->tasks as $task)
-            <div class="data-list-row"><div class="data-list-content"><div class="data-list-main">{{ $task->title }}</div><div class="data-list-sub">{{ $task->assignee?->name ?? 'Non affectée' }} · {{ $task->due_date?->format('d/m/Y') ?? 'Sans échéance' }}</div></div>
+            <div class="data-list-row"><div class="data-list-content"><div class="data-list-main">{{ $task->title }}</div><div class="data-list-sub">{{ $task->assignee?->name ?? 'Non affectée' }} · Échéance : {{ $task->due_date?->format('d/m/Y') ?? 'Sans échéance' }}</div>@if ($task->description)<p class="task-description-preview">{{ \Illuminate\Support\Str::limit($task->description, 180) }}</p>@endif</div>
                 @if (auth()->user()->hasPermission('tasks.update_status') && (auth()->user()->isSuperAdmin() || (auth()->user()->hasRole('project_manager') && $project->responsible_user_id === auth()->id()) || $task->assigned_user_id === auth()->id()))
                     <form class="inline-form" method="POST" action="{{ route('tasks.status', $task) }}">@csrf @method('PATCH')<select name="status" aria-label="État de la tâche">@foreach (\App\Support\UiLabels::taskStatuses() as $status => $label)<option value="{{ $status }}" @selected($task->status === $status)>{{ $label }}</option>@endforeach</select><button class="button button-outline button-small" type="submit">Mettre à jour</button></form>
                 @else
@@ -45,10 +45,10 @@
             <h2 class="section-heading">Créer une tâche</h2>
             <form method="POST" action="{{ route('tasks.store', $project) }}">@csrf
                 <div class="form-grid">
-                    <div class="form-field full"><label for="title">Titre</label><input id="title" name="title" required maxlength="255"></div>
-                    <div class="form-field full"><label for="description">Description</label><textarea id="description" name="description"></textarea></div>
-                    <div class="form-field"><label for="assigned_user_id">Développeur affecté</label><select id="assigned_user_id" name="assigned_user_id"><option value="">Non affectée</option>@foreach ($project->developers as $developer)<option value="{{ $developer->id }}">{{ $developer->name }}</option>@endforeach</select></div>
-                    <div class="form-field"><label for="due_date">Échéance</label><input id="due_date" name="due_date" type="date"></div>
+                    <div class="form-field full"><label for="title">Titre</label><input id="title" name="title" value="{{ old('title') }}" required maxlength="255"></div>
+                    <div class="form-field full"><label for="description">Description</label><textarea id="description" name="description">{{ old('description') }}</textarea></div>
+                    <div class="form-field"><label for="assigned_user_id">Développeur affecté</label><select id="assigned_user_id" name="assigned_user_id"><option value="">Non affectée</option>@foreach ($project->developers as $developer)<option value="{{ $developer->id }}" @selected((string) old('assigned_user_id') === (string) $developer->id)>{{ $developer->name }}</option>@endforeach</select></div>
+                    <div class="form-field"><label for="due_date">Échéance (jour/mois/année)</label><input id="due_date" name="due_date" type="date" value="{{ old('due_date') }}"></div>
                 </div>
                 <div class="form-actions"><button class="button button-dark" type="submit">Créer la tâche</button></div>
             </form>

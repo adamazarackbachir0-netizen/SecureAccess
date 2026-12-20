@@ -6,13 +6,13 @@
     <meta name="theme-color" content="#f4f6fb">
     <title>@yield('title', 'SecureAccess')</title>
     <link rel="stylesheet" href="{{ asset('vendor/fontawesome/css/all.min.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/site.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/site.css') }}?v=20261220-mobile">
     <script src="{{ asset('js/confirm.js') }}" defer></script>
-    <script src="{{ asset('js/menu.js') }}" defer></script>
+    <script src="{{ asset('js/menu.js') }}?v=20261220-mobile" defer></script>
 </head>
 <body class="{{ auth()->check() ? 'app-shell' : 'public-shell' }}">
     @auth
-        <aside class="sidebar" aria-label="Navigation principale">
+        <aside class="sidebar" id="app-sidebar" aria-label="Navigation principale">
             <a class="brand sidebar-brand" href="{{ route('home') }}">
                 <span class="brand-mark">S</span>
                 <span>SECUREACCESS<span class="brand-sub">GESTION SÉCURISÉE DES ACCÈS</span></span>
@@ -77,10 +77,12 @@
                 </button>
             </form>
         </aside>
+        <button class="sidebar-backdrop" id="sidebar-backdrop" type="button" aria-label="Fermer le menu" hidden></button>
         <div class="app-workspace">
             <header class="app-topbar">
-                <button class="sidebar-toggle" id="sidebar-toggle" type="button" aria-label="Afficher le menu">
+                <button class="sidebar-toggle" id="sidebar-toggle" type="button" aria-controls="app-sidebar" aria-expanded="false" aria-label="Afficher le menu">
                     <i class="fa-solid fa-bars" aria-hidden="true"></i>
+                    <span>Menu</span>
                 </button>
                 <label class="global-search">
                     <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
@@ -96,7 +98,7 @@
                         <span class="security-state"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Système sécurisé</span>
                     @endif
                     <a class="topbar-profile" href="{{ auth()->user()->hasPermission('profile.update') ? route('account.edit') : '#' }}">
-                        <span class="avatar" aria-hidden="true">{{ auth()->user()->initials() }}</span>
+                        <span class="avatar">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</span>
                         <span><strong>{{ auth()->user()->name }}</strong><small>{{ auth()->user()->roles->pluck('label')->join(', ') ?: 'Utilisateur' }}</small></span>
                     </a>
                     <form class="topbar-logout" action="{{ route('logout') }}" method="POST">

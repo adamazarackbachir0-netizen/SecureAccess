@@ -1,9 +1,46 @@
 document.addEventListener('DOMContentLoaded', () => {
     const sidebarToggle = document.getElementById('sidebar-toggle');
-    if (sidebarToggle) {
+    const sidebar = document.getElementById('app-sidebar');
+    const sidebarBackdrop = document.getElementById('sidebar-backdrop');
+    if (sidebarToggle && sidebar && sidebarBackdrop) {
+        const mobileLayout = window.matchMedia('(max-width: 820px)');
+        const sidebarIcon = sidebarToggle.querySelector('i');
+
+        const setSidebarOpen = (open, restoreFocus = false) => {
+            const visible = mobileLayout.matches && open;
+            document.body.classList.toggle('sidebar-open', visible);
+            sidebarBackdrop.hidden = !visible;
+            sidebarToggle.setAttribute('aria-expanded', String(visible));
+            sidebarToggle.setAttribute('aria-label', visible ? 'Fermer le menu' : 'Afficher le menu');
+            sidebar.setAttribute('aria-hidden', String(mobileLayout.matches && !visible));
+            if ('inert' in sidebar) {
+                sidebar.inert = mobileLayout.matches && !visible;
+            }
+            if (sidebarIcon) {
+                sidebarIcon.classList.toggle('fa-bars', !visible);
+                sidebarIcon.classList.toggle('fa-xmark', visible);
+            }
+            if (restoreFocus) {
+                sidebarToggle.focus();
+            }
+        };
+
+        setSidebarOpen(false);
         sidebarToggle.addEventListener('click', () => {
-            document.body.classList.toggle('sidebar-open');
+            setSidebarOpen(sidebarToggle.getAttribute('aria-expanded') !== 'true');
         });
+        sidebarBackdrop.addEventListener('click', () => setSidebarOpen(false, true));
+        sidebar.addEventListener('click', (event) => {
+            if (mobileLayout.matches && event.target.closest('.sidebar-nav a, .sidebar-logout button')) {
+                setSidebarOpen(false);
+            }
+        });
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && sidebarToggle.getAttribute('aria-expanded') === 'true') {
+                setSidebarOpen(false, true);
+            }
+        });
+        mobileLayout.addEventListener('change', () => setSidebarOpen(false));
     }
 
     const button = document.querySelector('.menu-button[aria-controls]');

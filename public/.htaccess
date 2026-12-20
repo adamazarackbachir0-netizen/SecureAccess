@@ -4,6 +4,11 @@
     </IfModule>
 
     RewriteEngine On
+    DirectoryIndex index.php
+
+    # Send the application root to its login page. This also avoids the
+    # directory-index 405 returned for the Alwaysdata path-based site root.
+    RewriteRule ^$ /secureaccess/login [R=302,L]
 
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
