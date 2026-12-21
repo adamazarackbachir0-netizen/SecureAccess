@@ -4,11 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#f4f6fb">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="SecureAccess">
+    <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
+    <link rel="apple-touch-icon" href="{{ asset('icons/icon-192.png') }}">
     <title>@yield('title', 'SecureAccess')</title>
     <link rel="stylesheet" href="{{ asset('vendor/fontawesome/css/all.min.css') }}">
     <link rel="stylesheet" href="{{ asset('css/site.css') }}?v=20261220-mobile">
     <script src="{{ asset('js/confirm.js') }}" defer></script>
     <script src="{{ asset('js/menu.js') }}?v=20261220-mobile" defer></script>
+    <script src="{{ asset('js/pwa.js') }}" defer></script>
 </head>
 <body class="{{ auth()->check() ? 'app-shell' : 'public-shell' }}">
     @auth
